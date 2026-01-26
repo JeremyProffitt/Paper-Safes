@@ -12,6 +12,8 @@
  * The door swings open at the front of the safe, hinged at the bottom.
  */
 
+use <common.scad>
+
 /**
  * ===========================================
  * COMPONENT INDEX
@@ -27,65 +29,15 @@
  */
 
 // ===========================================
-// DIMENSIONS (all values in millimeters)
+// RESOLUTION (from common.scad)
 // ===========================================
+$fn = render_resolution;
 
-// --- Unit Conversion ---
-door_inch_to_mm = 25.4;
-
-// --- Global / Shared Dimensions (from paper_safe.scad) ---
-door_outer_width_mm = 9 * door_inch_to_mm;           // 228.6mm - Total width of safe exterior
-door_outer_length_mm = 10.75 * door_inch_to_mm;      // 273.05mm - Total depth of safe exterior
-door_outer_height_mm = 2.5 * door_inch_to_mm;        // 63.5mm - Total height of safe exterior
-
-door_inner_width_mm = 8.5 * door_inch_to_mm;         // 215.9mm - Interior width
-door_inner_length_mm = 10.5 * door_inch_to_mm;       // 266.7mm - Interior depth
-door_inner_height_mm = 2 * door_inch_to_mm;          // 50.8mm - Interior height
-
-door_bottom_extension_mm = 0.5 * door_inch_to_mm;    // 12.7mm - How far door extends below main body
-
-// --- Wall Thicknesses (derived from paper_safe.scad) ---
-door_wall_side_mm = (door_outer_width_mm - door_inner_width_mm) / 2;  // Side wall thickness
-door_wall_back_mm = door_outer_length_mm - door_inner_length_mm;       // Back wall thickness
-door_wall_vert_mm = (door_outer_height_mm - door_inner_height_mm) / 2; // Vertical wall thickness
-
-// --- Trough Dimensions (from paper_safe.scad) ---
-door_trough_depth_mm = 0.125 * door_inch_to_mm;      // 3.175mm - Depth of sealing trough
-door_trough_width_mm = 0.125 * door_inch_to_mm;      // 3.175mm - Width of sealing trough
-
-// --- Hinge Dimensions ---
-door_hinge_pin_diameter_mm = 0.125 * door_inch_to_mm;  // 3.175mm - Hinge pin diameter
-door_hinge_gap_mm = 0.05 * door_inch_to_mm;            // 1.27mm - Gap between knuckles
-door_hinge_num_knuckles = 5;                           // Number of hinge knuckles total
-
-// --- Trough Center Position (from paper_safe.scad) ---
-door_side_center_mm = (door_wall_side_mm - door_trough_width_mm) / 2;
-door_vert_center_mm = (door_wall_vert_mm - door_trough_width_mm) / 2;
-
-// --- Resolution ---
-$fn = 50;
-
-// --- door_panel dimensions ---
-door_panel_thickness_mm = 0.25 * door_inch_to_mm;    // 6.35mm - Thickness of door panel
-door_panel_fillet_mm = 0.125 * door_inch_to_mm;      // 3.175mm - Corner rounding radius
-door_panel_width_mm = door_outer_width_mm;           // Same as safe outer width
-door_panel_total_height_mm = door_bottom_extension_mm + door_outer_height_mm;  // Full height including extension
-
-// --- door_ridge dimensions ---
-door_ridge_width_mm = 0.1 * door_inch_to_mm;         // 2.54mm - Width of sealing ridge
-door_ridge_depth_mm = 0.1 * door_inch_to_mm;         // 2.54mm - Depth of ridge into trough
-door_ridge_offset_mm = (door_trough_width_mm - door_ridge_width_mm) / 2;  // Center ridge in trough
-
-// --- door_spring dimensions ---
-door_spring_hole_diameter_mm = 0.1 * door_inch_to_mm;  // 2.54mm - Torsion spring hole diameter
-door_spring_hole_length_mm = 1.5 * door_inch_to_mm;    // 38.1mm - Spring hole depth (unused, using 2 inch)
-door_spring_clearance_mm = 0.1 * door_inch_to_mm;      // 2.54mm - Space for spring inside hinges
-door_spring_hole_depth_mm = 2 * door_inch_to_mm;       // 50.8mm - Actual hole depth
-
-// --- Hinge Derived Dimensions ---
-door_hinge_knuckle_outer_diameter_mm = door_hinge_pin_diameter_mm * 4;  // 12.7mm - Knuckle outer diameter
-door_hinge_knuckle_radius_mm = door_hinge_knuckle_outer_diameter_mm / 2; // 6.35mm - Knuckle radius
-door_hinge_pin_clearance_mm = 0.02 * door_inch_to_mm;  // 0.508mm - Clearance for pin hole
+// ===========================================
+// LOCAL DERIVED DIMENSIONS
+// ===========================================
+door_panel_width_mm = outer_width_mm;           // Same as safe outer width
+door_panel_total_height_mm = bottom_extension_mm + outer_height_mm;  // Full height including extension
 
 // ===========================================
 // CONNECTION INTERFACES
@@ -97,7 +49,7 @@ door_hinge_pin_clearance_mm = 0.02 * door_inch_to_mm;  // 0.508mm - Clearance fo
  */
 function door_panel_back_face() = [
     0,
-    door_outer_length_mm,
+    outer_depth_mm,
     0
 ];
 
@@ -107,16 +59,16 @@ function door_panel_back_face() = [
  */
 function door_hinge_axis() = [
     0,
-    door_outer_length_mm - door_hinge_knuckle_radius_mm,
-    door_hinge_knuckle_radius_mm
+    outer_depth_mm - hinge_knuckle_radius_mm,
+    hinge_knuckle_radius_mm
 ];
 
 /**
  * Returns the position for the left spring hole.
  */
 function door_spring_hole_left_pos() = [
-    (door_outer_width_mm - (door_hinge_num_knuckles - 1) * door_hinge_gap_mm) / door_hinge_num_knuckles + door_hinge_gap_mm + door_spring_clearance_mm / 2,
-    door_outer_length_mm + door_panel_thickness_mm / 2,
+    (outer_width_mm - (hinge_num_knuckles - 1) * hinge_gap_mm) / hinge_num_knuckles + hinge_gap_mm + spring_clearance_mm / 2,
+    outer_depth_mm + door_panel_thickness_mm / 2,
     0
 ];
 
@@ -124,8 +76,8 @@ function door_spring_hole_left_pos() = [
  * Returns the position for the right spring hole.
  */
 function door_spring_hole_right_pos() = [
-    4 * ((door_outer_width_mm - (door_hinge_num_knuckles - 1) * door_hinge_gap_mm) / door_hinge_num_knuckles + door_hinge_gap_mm) - door_spring_clearance_mm / 2,
-    door_outer_length_mm + door_panel_thickness_mm / 2,
+    4 * ((outer_width_mm - (hinge_num_knuckles - 1) * hinge_gap_mm) / hinge_num_knuckles + hinge_gap_mm) - spring_clearance_mm / 2,
+    outer_depth_mm + door_panel_thickness_mm / 2,
     0
 ];
 
@@ -155,11 +107,11 @@ function door_spring_hole_right_pos() = [
  *   - door_hinge: hinge attaches at bottom back edge
  */
 module door_panel() {
-    translate([0, door_outer_length_mm, 0])
+    translate([0, outer_depth_mm, 0])
         hull() {
             // Back edge - sharp (against the safe body)
             translate([0, 0, 0])
-                cube([door_panel_width_mm, 0.01, door_panel_total_height_mm]);
+                cube([door_panel_width_mm, hull_slice_thickness_mm, door_panel_total_height_mm]);
 
             // Front corners - rounded with fillet
             translate([door_panel_fillet_mm, door_panel_thickness_mm - door_panel_fillet_mm, door_panel_fillet_mm])
@@ -195,20 +147,20 @@ module door_panel() {
  */
 module door_ridge() {
     // Position ridge to align with center of trough
-    ridge_x = door_side_center_mm + door_ridge_offset_mm;
-    ridge_z = door_vert_center_mm + door_ridge_offset_mm + door_bottom_extension_mm;
-    ridge_y = door_outer_length_mm - door_ridge_depth_mm;
+    ridge_x = trough_side_center_mm + door_ridge_offset_mm;
+    ridge_z = trough_vert_center_mm + door_ridge_offset_mm + bottom_extension_mm;
+    ridge_y = outer_depth_mm - door_ridge_depth_mm;
 
     // Ridge dimensions
-    ridge_height = door_outer_height_mm - 2 * (door_vert_center_mm + door_ridge_offset_mm);
-    ridge_total_width = door_outer_width_mm - 2 * ridge_x;
+    ridge_height = outer_height_mm - 2 * (trough_vert_center_mm + door_ridge_offset_mm);
+    ridge_total_width = outer_width_mm - 2 * ridge_x;
 
     // Left vertical wall
     translate([ridge_x, ridge_y, ridge_z])
         cube([door_ridge_width_mm, door_ridge_depth_mm, ridge_height]);
 
     // Right vertical wall
-    translate([door_outer_width_mm - ridge_x - door_ridge_width_mm, ridge_y, ridge_z])
+    translate([outer_width_mm - ridge_x - door_ridge_width_mm, ridge_y, ridge_z])
         cube([door_ridge_width_mm, door_ridge_depth_mm, ridge_height]);
 
     // Top horizontal wall
@@ -232,7 +184,7 @@ module door_ridge() {
  *   - door_hinge: assembled into alternating knuckle pattern
  */
 module door_hinge_knuckle(length) {
-    cylinder(d = door_hinge_knuckle_outer_diameter_mm, h = length);
+    cylinder(d = hinge_knuckle_outer_diameter_mm, h = length);
 }
 
 /**
@@ -251,7 +203,7 @@ module door_hinge_knuckle(length) {
  *   - door_hinge: subtracted to create pin passage
  */
 module door_hinge_pin_hole(length) {
-    cylinder(d = door_hinge_pin_diameter_mm + door_hinge_pin_clearance_mm, h = length + 1);
+    cylinder(d = hinge_pin_diameter_mm + hinge_pin_clearance_mm, h = length + 1);
 }
 
 /**
@@ -276,25 +228,25 @@ module door_hinge_pin_hole(length) {
  *   - Hinge pin: pin passes through all knuckles
  */
 module door_hinge() {
-    knuckle_total_mm = door_outer_width_mm;
-    knuckle_length_mm = (knuckle_total_mm - (door_hinge_num_knuckles - 1) * door_hinge_gap_mm) / door_hinge_num_knuckles;
+    knuckle_total_mm = outer_width_mm;
+    knuckle_length_mm = (knuckle_total_mm - (hinge_num_knuckles - 1) * hinge_gap_mm) / hinge_num_knuckles;
 
     // Position at bottom (Z=0), hinge center at radius height
-    hinge_z = door_hinge_knuckle_radius_mm;  // Center height so bottom touches Z=0
-    hinge_y = door_outer_length_mm - door_hinge_knuckle_radius_mm;  // Hinge is behind door
+    hinge_z = hinge_knuckle_radius_mm;  // Center height so bottom touches Z=0
+    hinge_y = outer_depth_mm - hinge_knuckle_radius_mm;  // Hinge is behind door
 
     difference() {
         union() {
-            for (i = [1 : 2 : door_hinge_num_knuckles - 1]) {  // Odd knuckles for door (indices 1, 3)
+            for (i = [1 : 2 : hinge_num_knuckles - 1]) {  // Odd knuckles for door (indices 1, 3)
                 // Adjust for spring clearance on end knuckles
-                clearance_left = (i == 1) ? door_spring_clearance_mm : 0;
-                clearance_right = (i == door_hinge_num_knuckles - 2) ? door_spring_clearance_mm : 0;
+                clearance_left = (i == 1) ? spring_clearance_mm : 0;
+                clearance_right = (i == hinge_num_knuckles - 2) ? spring_clearance_mm : 0;
                 adjusted_length = knuckle_length_mm - clearance_left - clearance_right;
-                knuckle_x = i * (knuckle_length_mm + door_hinge_gap_mm) + clearance_left;
+                knuckle_x = i * (knuckle_length_mm + hinge_gap_mm) + clearance_left;
 
                 // Fill space from door back face to hinge barrel
                 translate([knuckle_x, hinge_y, 0])
-                    cube([adjusted_length, door_hinge_knuckle_radius_mm, door_hinge_knuckle_radius_mm * 2]);
+                    cube([adjusted_length, hinge_knuckle_radius_mm, hinge_knuckle_radius_mm * 2]);
 
                 // Hinge knuckle barrel
                 translate([0, hinge_y, hinge_z])
@@ -306,7 +258,7 @@ module door_hinge() {
         // Hinge pin hole through everything
         translate([-1, hinge_y, hinge_z])
             rotate([0, 90, 0])
-                cylinder(d = door_hinge_pin_diameter_mm + door_hinge_pin_clearance_mm, h = door_outer_width_mm + 2);
+                cylinder(d = hinge_pin_diameter_mm + hinge_pin_clearance_mm, h = outer_width_mm + 2);
     }
 }
 
@@ -331,32 +283,32 @@ module door_hinge() {
  *   - Torsion spring: spring legs insert into these holes
  */
 module door_spring_holes() {
-    knuckle_length_mm = (door_outer_width_mm - (door_hinge_num_knuckles - 1) * door_hinge_gap_mm) / door_hinge_num_knuckles;
+    knuckle_length_mm = (outer_width_mm - (hinge_num_knuckles - 1) * hinge_gap_mm) / hinge_num_knuckles;
 
     // Height of top of hinge pin hole
-    pin_hole_top = door_hinge_knuckle_radius_mm + (door_hinge_pin_diameter_mm + door_hinge_pin_clearance_mm) / 2;
+    pin_hole_top = hinge_knuckle_radius_mm + (hinge_pin_diameter_mm + hinge_pin_clearance_mm) / 2;
 
     // Left spring hole - inside of door knuckle 1 (left edge, toward body knuckle 0)
-    left_hole_x = 1 * (knuckle_length_mm + door_hinge_gap_mm) + door_spring_clearance_mm / 2;
+    left_hole_x = 1 * (knuckle_length_mm + hinge_gap_mm) + spring_clearance_mm / 2;
 
     // Vertical hole going up
-    translate([left_hole_x, door_outer_length_mm + door_panel_thickness_mm / 2, -0.01])
-        cylinder(d = door_spring_hole_diameter_mm, h = door_spring_hole_depth_mm);
+    translate([left_hole_x, outer_depth_mm + door_panel_thickness_mm / 2, -csg_epsilon_mm])
+        cylinder(d = spring_hole_diameter_mm, h = spring_hole_depth_mm);
 
     // Slot from hole to back wall, up to top of hinge pin hole
-    translate([left_hole_x - door_spring_hole_diameter_mm / 2, door_outer_length_mm - 0.01, -0.01])
-        cube([door_spring_hole_diameter_mm, door_panel_thickness_mm / 2 + 0.02, pin_hole_top + 0.01]);
+    translate([left_hole_x - spring_hole_diameter_mm / 2, outer_depth_mm - csg_epsilon_mm, -csg_epsilon_mm])
+        cube([spring_hole_diameter_mm, door_panel_thickness_mm / 2 + 2 * csg_epsilon_mm, pin_hole_top + csg_epsilon_mm]);
 
     // Right spring hole - inside of door knuckle 3 (right edge, toward body knuckle 4)
-    right_hole_x = 4 * (knuckle_length_mm + door_hinge_gap_mm) - door_spring_clearance_mm / 2;
+    right_hole_x = 4 * (knuckle_length_mm + hinge_gap_mm) - spring_clearance_mm / 2;
 
     // Vertical hole going up
-    translate([right_hole_x, door_outer_length_mm + door_panel_thickness_mm / 2, -0.01])
-        cylinder(d = door_spring_hole_diameter_mm, h = door_spring_hole_depth_mm);
+    translate([right_hole_x, outer_depth_mm + door_panel_thickness_mm / 2, -csg_epsilon_mm])
+        cylinder(d = spring_hole_diameter_mm, h = spring_hole_depth_mm);
 
     // Slot from hole to back wall, up to top of hinge pin hole
-    translate([right_hole_x - door_spring_hole_diameter_mm / 2, door_outer_length_mm - 0.01, -0.01])
-        cube([door_spring_hole_diameter_mm, door_panel_thickness_mm / 2 + 0.02, pin_hole_top + 0.01]);
+    translate([right_hole_x - spring_hole_diameter_mm / 2, outer_depth_mm - csg_epsilon_mm, -csg_epsilon_mm])
+        cube([spring_hole_diameter_mm, door_panel_thickness_mm / 2 + 2 * csg_epsilon_mm, pin_hole_top + csg_epsilon_mm]);
 }
 
 /**
@@ -396,10 +348,10 @@ module door() {
  * Debug Axes - Render coordinate axes at origin
  * Red = Z (up), Green = X (right), Blue = Y (back)
  */
-module debug_axes(length = 50) {
-    color("red")   translate([0, 0, 0]) cylinder(h = length, r = 1, $fn = 16);  // Z axis
-    color("green") rotate([0, 90, 0]) cylinder(h = length, r = 1, $fn = 16);    // X axis
-    color("blue")  rotate([-90, 0, 0]) cylinder(h = length, r = 1, $fn = 16);   // Y axis
+module debug_axes(length = debug_axes_length_mm) {
+    color("red")   translate([0, 0, 0]) cylinder(h = length, r = debug_axes_radius_mm, $fn = debug_axes_resolution);  // Z axis
+    color("green") rotate([0, 90, 0]) cylinder(h = length, r = debug_axes_radius_mm, $fn = debug_axes_resolution);    // X axis
+    color("blue")  rotate([-90, 0, 0]) cylinder(h = length, r = debug_axes_radius_mm, $fn = debug_axes_resolution);   // Y axis
 }
 
 /**
@@ -432,7 +384,7 @@ module assembly_colored() {
  * Assembly Exploded - Exploded view separating components along Z axis
  * Useful for understanding how components fit together
  */
-module assembly_exploded(separation = 30) {
+module assembly_exploded(separation = exploded_separation_mm) {
     translate([0, 0, 0])              door_panel();
     translate([0, -separation, 0])    door_ridge();
     translate([0, 0, -separation])    door_hinge();
@@ -459,5 +411,5 @@ assembly();
 
 // Position door flat for printing (front face down)
 // rotate([-90, 0, 0])
-//     translate([0, -door_outer_length_mm - door_panel_thickness_mm, 0])
+//     translate([0, -outer_depth_mm - door_panel_thickness_mm, 0])
 //         door();
