@@ -407,12 +407,32 @@ module assembly_exploded(separation = exploded_separation_mm) {
 }
 
 /**
- * Main Assembly - Combines all components in final positions
+ * Main Assembly - Door centered at origin
+ *
+ * Centers the door so that:
+ *   X: Centered (left edge at -width/2, right edge at +width/2)
+ *   Y: Centered (back face at -depth/2, front at +depth/2)
+ *   Z: Centered (bottom at -height/2, top at +height/2)
  *
  * Use assembly_colored() or assembly_exploded() for debugging.
  */
 module assembly() {
-    door();
+    // Calculate door bounding box
+    // X: 0 to outer_width_mm
+    // Y: outer_depth_mm - hinge_knuckle_radius_mm to outer_depth_mm + door_panel_thickness_mm
+    // Z: 0 to door_panel_total_height_mm
+
+    door_min_y = outer_depth_mm - hinge_knuckle_radius_mm;
+    door_max_y = outer_depth_mm + door_panel_thickness_mm;
+    door_depth = door_max_y - door_min_y;
+
+    // Center offsets
+    center_x = outer_width_mm / 2;
+    center_y = door_min_y + door_depth / 2;
+    center_z = door_panel_total_height_mm / 2;
+
+    translate([-center_x, -center_y, -center_z])
+        door();
 }
 
 // ===========================================
@@ -420,12 +440,3 @@ module assembly() {
 // ===========================================
 
 assembly();
-
-// ===========================================
-// PRINTING ORIENTATION (uncomment to use)
-// ===========================================
-
-// Position door flat for printing (front face down)
-// rotate([-90, 0, 0])
-//     translate([0, -outer_depth_mm - door_panel_thickness_mm, 0])
-//         door();
