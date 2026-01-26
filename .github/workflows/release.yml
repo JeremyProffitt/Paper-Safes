@@ -37,8 +37,8 @@ jobs:
           CAMERA_FRONT="0,0,0,55,0,45,0"
           CAMERA_REAR="0,0,0,55,0,225,0"
 
-          # Find and process all .scad files
-          find . -name "*.scad" -not -path "./lib/*" -not -path "./include/*" -not -path "./build/*" | while read scad_file; do
+          # Find and process all .scad files (excluding common.scad which has no geometry)
+          find . -name "*.scad" -not -name "common.scad" -not -path "./lib/*" -not -path "./include/*" -not -path "./build/*" | while read scad_file; do
             base_name=$(basename "$scad_file" .scad)
             echo "Processing: $scad_file"
 

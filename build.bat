@@ -43,11 +43,11 @@ if exist "%BUILD_DIR%" (
 echo [INFO] Creating build directory...
 mkdir "%BUILD_DIR%"
 
-REM Process all .scad files
+REM Process all .scad files (excluding common.scad and lib/include directories)
 set COUNT=0
 for /r %%f in (*.scad) do (
-    REM Skip files in lib, include, or build directories
-    echo %%f | findstr /i /c:"\lib\" /c:"\include\" /c:"\%BUILD_DIR%\" >nul
+    REM Skip common.scad and files in lib, include, or build directories
+    echo %%f | findstr /i /c:"\lib\" /c:"\include\" /c:"\%BUILD_DIR%\" /c:"common.scad" >nul
     if errorlevel 1 (
         call :process_file "%%f"
         set /a COUNT+=1

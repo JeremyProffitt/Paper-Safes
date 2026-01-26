@@ -98,8 +98,8 @@ main() {
     check_openscad
     setup_build_dir
 
-    # Find all .scad files (excluding libraries/includes if in subdirectories named 'lib' or 'include')
-    local scad_files=$(find . -name "*.scad" -not -path "./lib/*" -not -path "./include/*" -not -path "./$BUILD_DIR/*")
+    # Find all .scad files (excluding common.scad and libraries/includes)
+    local scad_files=$(find . -name "*.scad" -not -name "common.scad" -not -path "./lib/*" -not -path "./include/*" -not -path "./$BUILD_DIR/*")
 
     if [[ -z "$scad_files" ]]; then
         warn "No .scad files found in the current directory."
