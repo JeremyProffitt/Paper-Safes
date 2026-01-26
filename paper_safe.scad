@@ -314,7 +314,73 @@ module body_hinge() {
 }
 
 /**
- * Body Spring Holes - Holes for torsion spring legs
+ * Body Spring Hole - Left Upper
+ * Inside of body knuckle 0 (right edge, toward door knuckle 1)
+ * At hinge center height
+ */
+module body_spring_hole_left_upper() {
+    $fn = render_resolution;
+    hinge_z_mm = hinge_knuckle_radius_mm;
+    knuckle_length_mm = (outer_width_mm - (hinge_num_knuckles - 1) * hinge_gap_mm) / hinge_num_knuckles;
+    boolean_extra_mm = csg_epsilon_mm;
+
+    left_hole_x_mm = knuckle_length_mm - spring_clearance_mm / 2;
+    translate([left_hole_x_mm, outer_depth_mm + boolean_extra_mm, hinge_z_mm])
+        rotate([90, 0, 0])
+            cylinder(d = spring_hole_diameter_mm, h = spring_hole_depth_mm);
+}
+
+/**
+ * Body Spring Hole - Right Upper
+ * Inside of body knuckle 4 (left edge, toward door knuckle 3)
+ * At hinge center height
+ */
+module body_spring_hole_right_upper() {
+    $fn = render_resolution;
+    hinge_z_mm = hinge_knuckle_radius_mm;
+    knuckle_length_mm = (outer_width_mm - (hinge_num_knuckles - 1) * hinge_gap_mm) / hinge_num_knuckles;
+    boolean_extra_mm = csg_epsilon_mm;
+
+    right_hole_x_mm = 4 * (knuckle_length_mm + hinge_gap_mm) + spring_clearance_mm / 2;
+    translate([right_hole_x_mm, outer_depth_mm + boolean_extra_mm, hinge_z_mm])
+        rotate([90, 0, 0])
+            cylinder(d = spring_hole_diameter_mm, h = spring_hole_depth_mm);
+}
+
+/**
+ * Body Spring Hole - Left Lower
+ * Under hinge pin, aligned with door left spring hole
+ */
+module body_spring_hole_left_lower() {
+    $fn = render_resolution;
+    knuckle_length_mm = (outer_width_mm - (hinge_num_knuckles - 1) * hinge_gap_mm) / hinge_num_knuckles;
+    boolean_extra_mm = csg_epsilon_mm;
+    under_pin_z_mm = hinge_knuckle_radius_mm - hinge_pin_diameter_mm;
+
+    door_left_x_mm = 1 * (knuckle_length_mm + hinge_gap_mm) + spring_clearance_mm / 2;
+    translate([door_left_x_mm, outer_depth_mm + boolean_extra_mm, under_pin_z_mm])
+        rotate([90, 0, 0])
+            cylinder(d = spring_hole_diameter_mm, h = spring_hole_depth_mm);
+}
+
+/**
+ * Body Spring Hole - Right Lower
+ * Under hinge pin, aligned with door right spring hole
+ */
+module body_spring_hole_right_lower() {
+    $fn = render_resolution;
+    knuckle_length_mm = (outer_width_mm - (hinge_num_knuckles - 1) * hinge_gap_mm) / hinge_num_knuckles;
+    boolean_extra_mm = csg_epsilon_mm;
+    under_pin_z_mm = hinge_knuckle_radius_mm - hinge_pin_diameter_mm;
+
+    door_right_x_mm = 4 * (knuckle_length_mm + hinge_gap_mm) - spring_clearance_mm / 2;
+    translate([door_right_x_mm, outer_depth_mm + boolean_extra_mm, under_pin_z_mm])
+        rotate([90, 0, 0])
+            cylinder(d = spring_hole_diameter_mm, h = spring_hole_depth_mm);
+}
+
+/**
+ * Body Spring Holes - All holes for torsion spring legs
  *
  * POSITION:
  *   At front face and hinge area
@@ -324,49 +390,17 @@ module body_hinge() {
  *
  * ALIGNMENT:
  *   Y: From front face extending into body (-Y direction)
- *   Z: At hinge center height and below pin
+ *   Z: At hinge center height (upper) and below pin (lower)
  *
  * CONNECTS TO:
  *   - body_hinge: Located at inner edges of end knuckles
  *   - Matches with door spring holes for spring leg insertion
  */
 module body_spring_holes() {
-    $fn = render_resolution;
-
-    hinge_z_mm = hinge_knuckle_radius_mm;
-    knuckle_length_mm = (outer_width_mm - (hinge_num_knuckles - 1) * hinge_gap_mm) / hinge_num_knuckles;
-
-    boolean_extra_mm = csg_epsilon_mm;
-
-    // Door spring hole X positions (to line up with)
-    door_left_x_mm = 1 * (knuckle_length_mm + hinge_gap_mm) + spring_clearance_mm / 2;
-    door_right_x_mm = 4 * (knuckle_length_mm + hinge_gap_mm) - spring_clearance_mm / 2;
-
-    // Left spring hole - inside of body knuckle 0 (right edge, toward door knuckle 1)
-    left_hole_x_mm = knuckle_length_mm - spring_clearance_mm / 2;
-    translate([left_hole_x_mm, outer_depth_mm + boolean_extra_mm, hinge_z_mm])
-        rotate([90, 0, 0])
-            cylinder(d = spring_hole_diameter_mm, h = spring_hole_depth_mm);
-
-    // Right spring hole - inside of body knuckle 4 (left edge, toward door knuckle 3)
-    right_hole_x_mm = 4 * (knuckle_length_mm + hinge_gap_mm) + spring_clearance_mm / 2;
-    translate([right_hole_x_mm, outer_depth_mm + boolean_extra_mm, hinge_z_mm])
-        rotate([90, 0, 0])
-            cylinder(d = spring_hole_diameter_mm, h = spring_hole_depth_mm);
-
-    // Holes under hinge pin that line up with door spring holes
-    // Located below the pin
-    under_pin_z_mm = hinge_knuckle_radius_mm - hinge_pin_diameter_mm;
-
-    // Left hole (same X as door left spring hole)
-    translate([door_left_x_mm, outer_depth_mm + boolean_extra_mm, under_pin_z_mm])
-        rotate([90, 0, 0])
-            cylinder(d = spring_hole_diameter_mm, h = spring_hole_depth_mm);
-
-    // Right hole (same X as door right spring hole)
-    translate([door_right_x_mm, outer_depth_mm + boolean_extra_mm, under_pin_z_mm])
-        rotate([90, 0, 0])
-            cylinder(d = spring_hole_diameter_mm, h = spring_hole_depth_mm);
+    body_spring_hole_left_upper();
+    body_spring_hole_right_upper();
+    body_spring_hole_left_lower();
+    body_spring_hole_right_lower();
 }
 
 /**
