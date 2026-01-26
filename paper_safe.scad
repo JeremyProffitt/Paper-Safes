@@ -314,93 +314,60 @@ module body_hinge() {
 }
 
 /**
- * Body Spring Hole - Left Upper
+ * Body Spring Hole - Left
  * Inside of body knuckle 0 (right edge, toward door knuckle 1)
- * At hinge center height
+ * Farthest from center, Z height below hinge pin
  */
-module body_spring_hole_left_upper() {
+module body_spring_hole_left() {
     $fn = render_resolution;
-    hinge_z_mm = hinge_knuckle_radius_mm;
     knuckle_length_mm = (outer_width_mm - (hinge_num_knuckles - 1) * hinge_gap_mm) / hinge_num_knuckles;
     boolean_extra_mm = csg_epsilon_mm;
+    hole_z_mm = hinge_knuckle_radius_mm - hinge_pin_diameter_mm;
 
     left_hole_x_mm = knuckle_length_mm - spring_clearance_mm / 2;
-    translate([left_hole_x_mm, outer_depth_mm + boolean_extra_mm, hinge_z_mm])
+    translate([left_hole_x_mm, outer_depth_mm + boolean_extra_mm, hole_z_mm])
         rotate([90, 0, 0])
             cylinder(d = spring_hole_diameter_mm, h = spring_hole_depth_mm);
 }
 
 /**
- * Body Spring Hole - Right Upper
+ * Body Spring Hole - Right
  * Inside of body knuckle 4 (left edge, toward door knuckle 3)
- * At hinge center height
+ * Farthest from center, Z height below hinge pin
  */
-module body_spring_hole_right_upper() {
+module body_spring_hole_right() {
     $fn = render_resolution;
-    hinge_z_mm = hinge_knuckle_radius_mm;
     knuckle_length_mm = (outer_width_mm - (hinge_num_knuckles - 1) * hinge_gap_mm) / hinge_num_knuckles;
     boolean_extra_mm = csg_epsilon_mm;
+    hole_z_mm = hinge_knuckle_radius_mm - hinge_pin_diameter_mm;
 
     right_hole_x_mm = 4 * (knuckle_length_mm + hinge_gap_mm) + spring_clearance_mm / 2;
-    translate([right_hole_x_mm, outer_depth_mm + boolean_extra_mm, hinge_z_mm])
+    translate([right_hole_x_mm, outer_depth_mm + boolean_extra_mm, hole_z_mm])
         rotate([90, 0, 0])
             cylinder(d = spring_hole_diameter_mm, h = spring_hole_depth_mm);
 }
 
 /**
- * Body Spring Hole - Left Lower
- * Under hinge pin, aligned with door left spring hole
- */
-module body_spring_hole_left_lower() {
-    $fn = render_resolution;
-    knuckle_length_mm = (outer_width_mm - (hinge_num_knuckles - 1) * hinge_gap_mm) / hinge_num_knuckles;
-    boolean_extra_mm = csg_epsilon_mm;
-    under_pin_z_mm = hinge_knuckle_radius_mm - hinge_pin_diameter_mm;
-
-    door_left_x_mm = 1 * (knuckle_length_mm + hinge_gap_mm) + spring_clearance_mm / 2;
-    translate([door_left_x_mm, outer_depth_mm + boolean_extra_mm, under_pin_z_mm])
-        rotate([90, 0, 0])
-            cylinder(d = spring_hole_diameter_mm, h = spring_hole_depth_mm);
-}
-
-/**
- * Body Spring Hole - Right Lower
- * Under hinge pin, aligned with door right spring hole
- */
-module body_spring_hole_right_lower() {
-    $fn = render_resolution;
-    knuckle_length_mm = (outer_width_mm - (hinge_num_knuckles - 1) * hinge_gap_mm) / hinge_num_knuckles;
-    boolean_extra_mm = csg_epsilon_mm;
-    under_pin_z_mm = hinge_knuckle_radius_mm - hinge_pin_diameter_mm;
-
-    door_right_x_mm = 4 * (knuckle_length_mm + hinge_gap_mm) - spring_clearance_mm / 2;
-    translate([door_right_x_mm, outer_depth_mm + boolean_extra_mm, under_pin_z_mm])
-        rotate([90, 0, 0])
-            cylinder(d = spring_hole_diameter_mm, h = spring_hole_depth_mm);
-}
-
-/**
- * Body Spring Holes - All holes for torsion spring legs
+ * Body Spring Holes - Holes for torsion spring legs
  *
  * POSITION:
- *   At front face and hinge area
+ *   At front face, inside outer hinge knuckles (0 and 4)
  *
  * BOUNDING BOX:
- *   Multiple cylindrical voids extending into body
+ *   Two cylindrical voids extending into body
  *
  * ALIGNMENT:
+ *   X: At inner edges of body knuckles 0 and 4 (farthest from center)
  *   Y: From front face extending into body (-Y direction)
- *   Z: At hinge center height (upper) and below pin (lower)
+ *   Z: Below hinge pin center
  *
  * CONNECTS TO:
  *   - body_hinge: Located at inner edges of end knuckles
- *   - Matches with door spring holes for spring leg insertion
+ *   - Torsion spring: spring legs insert into these holes
  */
 module body_spring_holes() {
-    body_spring_hole_left_upper();
-    body_spring_hole_right_upper();
-    body_spring_hole_left_lower();
-    body_spring_hole_right_lower();
+    body_spring_hole_left();
+    body_spring_hole_right();
 }
 
 /**
