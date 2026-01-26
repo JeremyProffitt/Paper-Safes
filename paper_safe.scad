@@ -7,7 +7,7 @@
 // - 0.125" light trap trough around the opening perimeter
 // - 0.125" rounded edges on exterior and interior
 
-use <common.scad>
+include <common.scad>
 
 /**
  * Coordinate System:

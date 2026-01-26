@@ -8,8 +8,10 @@ Shared dimension constants and parameters used by both `paper_safe.scad` and `do
 
 Import in OpenSCAD files with:
 ```openscad
-use <common.scad>
+include <common.scad>
 ```
+
+Note: Use `include` (not `use`) because this file defines variables, not just modules/functions.
 
 ## Dimensions
 

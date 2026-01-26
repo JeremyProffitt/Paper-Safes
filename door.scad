@@ -12,7 +12,7 @@
  * The door swings open at the front of the safe, hinged at the bottom.
  */
 
-use <common.scad>
+include <common.scad>
 
 /**
  * ===========================================
