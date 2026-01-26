@@ -1,6 +1,6 @@
 /**
  * Door for Paper Safe
- *
+ *  
  * Coordinate System:
  *   X = Width  (positive = right)
  *   Y = Depth  (positive = back/away from viewer)
@@ -263,47 +263,7 @@ module door_hinge() {
 }
 
 /**
- * Door Spring Hole - Left
- * Inside of door knuckle 1 (left edge, toward body knuckle 0)
- * Includes vertical hole and slot to back wall
- */
-module door_spring_hole_left() {
-    knuckle_length_mm = (outer_width_mm - (hinge_num_knuckles - 1) * hinge_gap_mm) / hinge_num_knuckles;
-    pin_hole_top = hinge_knuckle_radius_mm + (hinge_pin_diameter_mm + hinge_pin_clearance_mm) / 2;
-
-    left_hole_x = 1 * (knuckle_length_mm + hinge_gap_mm) + spring_clearance_mm / 2;
-
-    // Vertical hole going up
-    translate([left_hole_x, outer_depth_mm + door_panel_thickness_mm / 2, -csg_epsilon_mm])
-        cylinder(d = spring_hole_diameter_mm, h = spring_hole_depth_mm);
-
-    // Slot from hole to back wall, up to top of hinge pin hole
-    translate([left_hole_x - spring_hole_diameter_mm / 2, outer_depth_mm - csg_epsilon_mm, -csg_epsilon_mm])
-        cube([spring_hole_diameter_mm, door_panel_thickness_mm / 2 + 2 * csg_epsilon_mm, pin_hole_top + csg_epsilon_mm]);
-}
-
-/**
- * Door Spring Hole - Right
- * Inside of door knuckle 3 (right edge, toward body knuckle 4)
- * Includes vertical hole and slot to back wall
- */
-module door_spring_hole_right() {
-    knuckle_length_mm = (outer_width_mm - (hinge_num_knuckles - 1) * hinge_gap_mm) / hinge_num_knuckles;
-    pin_hole_top = hinge_knuckle_radius_mm + (hinge_pin_diameter_mm + hinge_pin_clearance_mm) / 2;
-
-    right_hole_x = 4 * (knuckle_length_mm + hinge_gap_mm) - spring_clearance_mm / 2;
-
-    // Vertical hole going up
-    translate([right_hole_x, outer_depth_mm + door_panel_thickness_mm / 2, -csg_epsilon_mm])
-        cylinder(d = spring_hole_diameter_mm, h = spring_hole_depth_mm);
-
-    // Slot from hole to back wall, up to top of hinge pin hole
-    translate([right_hole_x - spring_hole_diameter_mm / 2, outer_depth_mm - csg_epsilon_mm, -csg_epsilon_mm])
-        cube([spring_hole_diameter_mm, door_panel_thickness_mm / 2 + 2 * csg_epsilon_mm, pin_hole_top + csg_epsilon_mm]);
-}
-
-/**
- * Door Spring Holes - All holes for torsion spring legs
+ * Door Spring Holes - Holes for torsion spring legs
  *
  * POSITION:
  *   Left hole:  at inside edge of door knuckle 1
@@ -323,8 +283,32 @@ module door_spring_hole_right() {
  *   - Torsion spring: spring legs insert into these holes
  */
 module door_spring_holes() {
-    door_spring_hole_left();
-    door_spring_hole_right();
+    knuckle_length_mm = (outer_width_mm - (hinge_num_knuckles - 1) * hinge_gap_mm) / hinge_num_knuckles;
+
+    // Height of top of hinge pin hole
+    pin_hole_top = hinge_knuckle_radius_mm + (hinge_pin_diameter_mm + hinge_pin_clearance_mm) / 2;
+
+    // Left spring hole - inside of door knuckle 1 (left edge, toward body knuckle 0)
+    left_hole_x = 1 * (knuckle_length_mm + hinge_gap_mm) + spring_clearance_mm / 2;
+
+    // Vertical hole going up
+    translate([left_hole_x, outer_depth_mm + door_panel_thickness_mm / 2, -csg_epsilon_mm])
+        cylinder(d = spring_hole_diameter_mm, h = spring_hole_depth_mm);
+
+    // Slot from hole to back wall, up to top of hinge pin hole
+    translate([left_hole_x - spring_hole_diameter_mm / 2, outer_depth_mm - csg_epsilon_mm, -csg_epsilon_mm])
+        cube([spring_hole_diameter_mm, door_panel_thickness_mm / 2 + 2 * csg_epsilon_mm, pin_hole_top + csg_epsilon_mm]);
+
+    // Right spring hole - inside of door knuckle 3 (right edge, toward body knuckle 4)
+    right_hole_x = 4 * (knuckle_length_mm + hinge_gap_mm) - spring_clearance_mm / 2;
+
+    // Vertical hole going up
+    translate([right_hole_x, outer_depth_mm + door_panel_thickness_mm / 2, -csg_epsilon_mm])
+        cylinder(d = spring_hole_diameter_mm, h = spring_hole_depth_mm);
+
+    // Slot from hole to back wall, up to top of hinge pin hole
+    translate([right_hole_x - spring_hole_diameter_mm / 2, outer_depth_mm - csg_epsilon_mm, -csg_epsilon_mm])
+        cube([spring_hole_diameter_mm, door_panel_thickness_mm / 2 + 2 * csg_epsilon_mm, pin_hole_top + csg_epsilon_mm]);
 }
 
 /**
@@ -407,12 +391,12 @@ module assembly_exploded(separation = exploded_separation_mm) {
 }
 
 /**
- * Main Assembly - Door centered at origin
+ * Main Assembly - Door centered in X/Y, base at Z=0
  *
- * Centers the door so that:
+ * Positions the door so that:
  *   X: Centered (left edge at -width/2, right edge at +width/2)
  *   Y: Centered (back face at -depth/2, front at +depth/2)
- *   Z: Centered (bottom at -height/2, top at +height/2)
+ *   Z: Base at 0 (bottom at Z=0, top at Z=height)
  *
  * Use assembly_colored() or assembly_exploded() for debugging.
  */
@@ -426,12 +410,11 @@ module assembly() {
     door_max_y = outer_depth_mm + door_panel_thickness_mm;
     door_depth = door_max_y - door_min_y;
 
-    // Center offsets
+    // Center offsets (X and Y centered, Z base at 0)
     center_x = outer_width_mm / 2;
     center_y = door_min_y + door_depth / 2;
-    center_z = door_panel_total_height_mm / 2;
 
-    translate([-center_x, -center_y, -center_z])
+    translate([-center_x, -center_y, 0])
         door();
 }
 
@@ -440,3 +423,12 @@ module assembly() {
 // ===========================================
 
 assembly();
+
+// ===========================================
+// PRINTING ORIENTATION (uncomment to use)
+// ===========================================
+
+// Position door flat for printing (front face down)
+// rotate([-90, 0, 0])
+//     translate([0, -outer_depth_mm - door_panel_thickness_mm, 0])
+//         door();
