@@ -52,7 +52,7 @@ trough_vert_center_mm = (wall_vert_mm - trough_width_mm) / 2;
 // HINGE DIMENSIONS
 // ===========================================
 hinge_pin_diameter_mm = 0.125 * inch_to_mm;   // 3.175 mm - Hinge pin diameter
-hinge_gap_mm = 0.05 * inch_to_mm;             // 1.27 mm - Gap between knuckles
+hinge_gap_mm = 0.2;                           // 0.2 mm - Gap between knuckles
 hinge_num_knuckles = 5;                        // Total knuckles (alternating body/door)
 hinge_knuckle_outer_diameter_mm = hinge_pin_diameter_mm * 4;  // 12.7 mm
 hinge_knuckle_radius_mm = hinge_knuckle_outer_diameter_mm / 2;  // 6.35 mm
@@ -63,7 +63,7 @@ hinge_pin_clearance_mm = 0.02 * inch_to_mm;   // 0.508 mm - Pin hole clearance
 // ===========================================
 spring_hole_diameter_mm = 0.1 * inch_to_mm;   // 2.54 mm - Spring hole diameter
 spring_hole_depth_mm = 2 * inch_to_mm;        // 50.8 mm - Spring hole depth
-spring_clearance_mm = 0.1 * inch_to_mm;       // 2.54 mm - Space for spring at hinge ends
+spring_clearance_mm = 2;                      // 2 mm - Space for spring at hinge ends
 
 // ===========================================
 // DOOR PANEL DIMENSIONS
