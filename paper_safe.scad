@@ -9,6 +9,12 @@
 
 include <common.scad>
 
+// ===========================================
+// TEST PRINT OPTIONS
+// ===========================================
+test_print_front = 0;  // Set to 1 to print only front 50mm for validation
+test_print_depth_mm = 50;  // Depth of test print section from front
+
 /**
  * Coordinate System:
  *   X = Width  (positive = right)
@@ -495,9 +501,24 @@ module debug_paper_safe_bounds() {
  * Door component would be added here when implemented.
  *
  * Use assembly_colored() or assembly_exploded() for debugging.
+ *
+ * When test_print_front = 1, only renders front test_print_depth_mm
+ * for validation printing of the front section.
  */
 module assembly() {
-    paper_safe();
+    if (test_print_front == 1) {
+        intersection() {
+            paper_safe();
+            // Keep only the front test_print_depth_mm from the front face
+            front_start_y = outer_depth_mm - test_print_depth_mm;
+            translate([0, front_start_y, 0])
+                cube([outer_width_mm,
+                      test_print_depth_mm + hinge_knuckle_outer_diameter_mm,  // Include hinge
+                      total_height_mm]);
+        }
+    } else {
+        paper_safe();
+    }
 }
 
 // ===========================================
