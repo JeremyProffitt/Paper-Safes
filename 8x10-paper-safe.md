@@ -214,14 +214,14 @@ The body opens at the front face only, with a 0.5" solid bottom extension below 
 ### stack_foot
 
 - **Purpose**: Tapered foot on bottom for secure stacking
-- **Position**: Origin [10, 10, 0] (inset from outer edges)
-- **Bounding Box**: [10, 10, 0] to [218.6, 263.05, 3]
+- **Position**: Origin [10, 10, -3] (extends below main body)
+- **Bounding Box**: [10, 10, -3] to [218.6, 263.05, 0]
 - **Size**: 208.6 x 253.05 x 3 mm (tapered)
 - **Features**:
-  - Base (Z=0): inset 10mm from outer edges
-  - Top (Z=3mm): inset 13mm from outer edges (45° slope)
+  - Base (Z=-3mm): inset 10mm from outer edges
+  - Top (Z=0): inset 13mm from outer edges (45° slope)
   - Rounded corners matching body fillet radius
-- **Attachment**: Unioned with outer_shell at bottom
+- **Attachment**: Unioned with outer_shell, extends below Z=0
 
 ### stack_inset
 
@@ -239,9 +239,9 @@ The body opens at the front face only, with a 0.5" solid bottom extension below 
 ### paper_safe (main assembly module)
 
 - **Purpose**: Complete body assembly combining all components
-- **Position**: Origin [0, 0, 0]
-- **Bounding Box**: [0, 0, 0] to [228.6, 285.75, 79.2]
-- **Size**: 228.6 x 285.75 x 79.2 mm
+- **Position**: Origin [0, 0, 0] (main body), foot extends to Z=-3
+- **Bounding Box**: [0, 0, -3] to [228.6, 285.75, 79.2]
+- **Size**: 228.6 x 285.75 x 82.2 mm (including foot)
 - **Construction**:
   1. outer_shell - inner_cavity - light_trap_trough
   2. + body_hinge

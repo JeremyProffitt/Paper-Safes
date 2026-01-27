@@ -39,7 +39,7 @@ test_print_depth_mm = 50;  // Depth of test print section from front
  * | inner_cavity       | [6.35, 6.35, 19.05]         | [215.9, 266.7+, 50.8]                     | inside outer_shell   |
  * | light_trap_trough  | [~1.59, 273.05, ~14.27]     | [~225.4, 3.175+, ~47.6] (ring shape)      | front face opening   |
  * | body_hinge         | [0, 273.05, 0]              | [228.6, ~12.7, ~12.7]                     | front bottom edge    |
- * | stack_foot         | [10, 10, 0]                 | [208.6, 253.05, 3] (tapered)              | bottom of shell      |
+ * | stack_foot         | [10, 10, -3]                | [208.6, 253.05, 3] (tapered)              | below shell (Z<0)    |
  * | stack_inset        | [10, 10, 76.2]              | [208.6, 253.05, 3] (tapered, subtracted)  | top of shell         |
  *
  * Notes:
@@ -385,19 +385,19 @@ module body_spring_holes() {
  * Stack Foot - Tapered foot on bottom for stacking
  *
  * POSITION:
- *   Origin: [0, 0, 0] (front-left-bottom corner)
+ *   Origin: [0, 0, -3] (extends below main body)
  *
  * BOUNDING BOX:
- *   Min: [stack_inset_mm, stack_inset_mm, 0]
- *   Max: [outer_width_mm - stack_inset_mm, outer_depth_mm - stack_inset_mm, stack_height_mm]
+ *   Min: [stack_inset_mm, stack_inset_mm, -stack_height_mm]
+ *   Max: [outer_width_mm - stack_inset_mm, outer_depth_mm - stack_inset_mm, 0]
  *
  * GEOMETRY:
- *   - Base (Z=0): inset 10mm from outer edges
- *   - Top (Z=3mm): inset 13mm from outer edges (45° slope)
+ *   - Base (Z=-3mm): inset 10mm from outer edges
+ *   - Top (Z=0): inset 13mm from outer edges (45° slope)
  *   - Rounded corners matching body fillet
  *
  * CONNECTS TO:
- *   - outer_shell: attached at bottom
+ *   - outer_shell: attached at bottom (Z=0)
  *   - stack_inset: mates with inset on top of another safe
  */
 module stack_foot() {
@@ -406,35 +406,27 @@ module stack_foot() {
     // Calculate dimensions at base and top
     // At 45°, horizontal inset equals vertical rise
     base_inset = stack_inset_mm;
-    top_inset = stack_inset_mm + stack_height_mm;  // 13mm at top
-
-    // Base rectangle dimensions (at Z=0)
-    base_width = outer_width_mm - 2 * base_inset;
-    base_depth = outer_depth_mm - 2 * base_inset;
-
-    // Top rectangle dimensions (at Z=stack_height)
-    top_width = outer_width_mm - 2 * top_inset;
-    top_depth = outer_depth_mm - 2 * top_inset;
+    top_inset = stack_inset_mm + stack_height_mm;  // 13mm at top (Z=0)
 
     hull() {
-        // Bottom rounded rectangle
-        translate([base_inset + stack_corner_radius_mm, base_inset + stack_corner_radius_mm, 0])
+        // Bottom rounded rectangle (at Z = -stack_height_mm)
+        translate([base_inset + stack_corner_radius_mm, base_inset + stack_corner_radius_mm, -stack_height_mm])
             cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
-        translate([outer_width_mm - base_inset - stack_corner_radius_mm, base_inset + stack_corner_radius_mm, 0])
+        translate([outer_width_mm - base_inset - stack_corner_radius_mm, base_inset + stack_corner_radius_mm, -stack_height_mm])
             cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
-        translate([base_inset + stack_corner_radius_mm, outer_depth_mm - base_inset - stack_corner_radius_mm, 0])
+        translate([base_inset + stack_corner_radius_mm, outer_depth_mm - base_inset - stack_corner_radius_mm, -stack_height_mm])
             cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
-        translate([outer_width_mm - base_inset - stack_corner_radius_mm, outer_depth_mm - base_inset - stack_corner_radius_mm, 0])
+        translate([outer_width_mm - base_inset - stack_corner_radius_mm, outer_depth_mm - base_inset - stack_corner_radius_mm, -stack_height_mm])
             cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
 
-        // Top rounded rectangle
-        translate([top_inset + stack_corner_radius_mm, top_inset + stack_corner_radius_mm, stack_height_mm])
+        // Top rounded rectangle (at Z = 0, flush with body bottom)
+        translate([top_inset + stack_corner_radius_mm, top_inset + stack_corner_radius_mm, 0])
             cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
-        translate([outer_width_mm - top_inset - stack_corner_radius_mm, top_inset + stack_corner_radius_mm, stack_height_mm])
+        translate([outer_width_mm - top_inset - stack_corner_radius_mm, top_inset + stack_corner_radius_mm, 0])
             cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
-        translate([top_inset + stack_corner_radius_mm, outer_depth_mm - top_inset - stack_corner_radius_mm, stack_height_mm])
+        translate([top_inset + stack_corner_radius_mm, outer_depth_mm - top_inset - stack_corner_radius_mm, 0])
             cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
-        translate([outer_width_mm - top_inset - stack_corner_radius_mm, outer_depth_mm - top_inset - stack_corner_radius_mm, stack_height_mm])
+        translate([outer_width_mm - top_inset - stack_corner_radius_mm, outer_depth_mm - top_inset - stack_corner_radius_mm, 0])
             cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
     }
 }
@@ -507,22 +499,23 @@ module stack_inset() {
  * Paper Safe Body - Complete body assembly without door
  *
  * POSITION:
- *   Origin: [0, 0, 0] (front-left-bottom corner at ground level)
+ *   Origin: [0, 0, 0] (front-left-bottom corner of main body)
  *
  * BOUNDING BOX:
- *   Min: [0, 0, 0]
+ *   Min: [0, 0, -3] (foot extends below)
  *   Max: [228.6, 285.75, 79.2]
- *   Size: [228.6, 285.75, 79.2] mm
+ *   Size: [228.6, 285.75, 82.2] mm (including foot)
  *
  * ALIGNMENT:
  *   Front face (opening) at Y = 273.05 mm
  *   Hinge extends to Y = 285.75 mm
+ *   Foot extends to Z = -3 mm
  *
  * CONNECTS TO:
  *   - Door: Via interleaved hinge knuckles
  *   - Hinge pin: Through body and door knuckles
  *   - Springs: Via spring holes
- *   - Stacking: stack_foot on bottom, stack_inset on top
+ *   - Stacking: stack_foot below (Z=-3 to 0), stack_inset on top
  */
 module paper_safe() {
     difference() {
