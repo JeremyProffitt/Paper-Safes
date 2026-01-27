@@ -1,4 +1,4 @@
-# Paper Safe Body
+# 8x10 Paper Safe Body
 
 ## Overview
 

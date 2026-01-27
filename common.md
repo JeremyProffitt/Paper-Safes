@@ -2,7 +2,7 @@
 
 ## Overview
 
-Shared dimension constants and parameters used by both `paper_safe.scad` and `door.scad`. This file centralizes all measurements to ensure consistency between the body and door components.
+Shared dimension constants and parameters used by both `8x10-paper-safe.scad` and `8x10-paper-safe-door.scad`. This file centralizes all measurements to ensure consistency between the body and door components.
 
 ## Usage
 
@@ -116,4 +116,4 @@ Note: Use `include` (not `use`) because this file defines variables, not just mo
 
 | Date | Change |
 |------|--------|
-| 2026-01-26 | Initial creation - extracted from paper_safe.scad and door.scad |
+| 2026-01-26 | Initial creation - extracted from 8x10-paper-safe.scad and 8x10-paper-safe-door.scad |

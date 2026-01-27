@@ -1,8 +1,8 @@
-# Door for Paper Safe
+# 8x10 Paper Safe Door
 
 ## Overview
 
-This is a hinged door designed to fit the paper_safe.scad body. The door swings open at the front of the safe, hinged at the bottom using a barrel hinge mechanism. The design includes a sealing ridge that fits into a trough on the safe body for improved closure, and holes for torsion springs to provide automatic closing action.
+This is a hinged door designed to fit the 8x10-paper-safe.scad body. The door swings open at the front of the safe, hinged at the bottom using a barrel hinge mechanism. The design includes a sealing ridge that fits into a trough on the safe body for improved closure, and holes for torsion springs to provide automatic closing action.
 
 The door is designed with filleted front edges for aesthetics and comfortable handling, while maintaining a sharp back edge that seals flush against the safe body opening.
 

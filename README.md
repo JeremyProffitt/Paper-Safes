@@ -11,11 +11,11 @@ OpenSCAD designs for light-tight paper safes used to store photographic paper. T
 
 ## Designs
 
-### Paper Safe Body
+### 8x10 Paper Safe Body
 
 | Front View | Rear View |
 |------------|-----------|
-| ![Front](https://github.com/JeremyProffitt/Paper-Safes/releases/latest/download/paper_safe_front.png) | ![Rear](https://github.com/JeremyProffitt/Paper-Safes/releases/latest/download/paper_safe_rear.png) |
+| ![Front](https://github.com/JeremyProffitt/Paper-Safes/releases/latest/download/8x10-paper-safe_front.png) | ![Rear](https://github.com/JeremyProffitt/Paper-Safes/releases/latest/download/8x10-paper-safe_rear.png) |
 
 The main body of the paper safe featuring:
 - Outer shell with filleted corners
@@ -24,17 +24,17 @@ The main body of the paper safe featuring:
 - Integrated barrel hinge knuckles (positions 0, 2, 4)
 - Spring mounting holes for torsion spring
 
-**Documentation**: [paper_safe.md](paper_safe.md)
+**Documentation**: [8x10-paper-safe.md](8x10-paper-safe.md)
 
-**Download STL**: [paper_safe.stl](https://github.com/JeremyProffitt/Paper-Safes/releases/latest/download/paper_safe.stl)
+**Download STL**: [8x10-paper-safe.stl](https://github.com/JeremyProffitt/Paper-Safes/releases/latest/download/8x10-paper-safe.stl)
 
 ---
 
-### Door
+### 8x10 Paper Safe Door
 
 | Front View | Rear View |
 |------------|-----------|
-| ![Front](https://github.com/JeremyProffitt/Paper-Safes/releases/latest/download/door_front.png) | ![Rear](https://github.com/JeremyProffitt/Paper-Safes/releases/latest/download/door_rear.png) |
+| ![Front](https://github.com/JeremyProffitt/Paper-Safes/releases/latest/download/8x10-paper-safe-door_front.png) | ![Rear](https://github.com/JeremyProffitt/Paper-Safes/releases/latest/download/8x10-paper-safe-door_rear.png) |
 
 Bottom-hinged door that mates with the paper safe body:
 - Flat panel with filleted corners
@@ -42,9 +42,9 @@ Bottom-hinged door that mates with the paper safe body:
 - Interleaved barrel hinge knuckles (positions 1, 3)
 - Spring mounting holes aligned with body
 
-**Documentation**: [door.md](door.md)
+**Documentation**: [8x10-paper-safe-door.md](8x10-paper-safe-door.md)
 
-**Download STL**: [door.stl](https://github.com/JeremyProffitt/Paper-Safes/releases/latest/download/door.stl)
+**Download STL**: [8x10-paper-safe-door.stl](https://github.com/JeremyProffitt/Paper-Safes/releases/latest/download/8x10-paper-safe-door.stl)
 
 ---
 
