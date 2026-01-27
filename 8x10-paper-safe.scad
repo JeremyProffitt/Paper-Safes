@@ -173,18 +173,19 @@ module inner_cavity() {
  * Light Trap Trough - Continuous moat around opening for light sealing
  *
  * POSITION:
- *   Origin: At front face, centered in wall thickness
+ *   Origin: At front face, inset from outer edge
  *
  * GEOMETRY:
- *   Single continuous moat (rounded rectangle ring):
- *   - Front edge: flat/square at front face
- *   - Back edge: rounded into the body
+ *   U-shaped moat channel (rounded rectangle ring):
+ *   - Outer wall: flat, goes from front face to back
+ *   - Inner wall: flat, goes from front face to back
+ *   - Back/bottom of channel: rounded
  *   - Corners: smoothly rounded as part of the continuous shape
  *
  * ALIGNMENT:
- *   X: Centered in side walls
- *   Y: Front face flush, extends inward with rounded back
- *   Z: Centered in vertical walls (above bottom extension)
+ *   X: Inset from outer edge by trough_inset_mm
+ *   Y: Front face flush, channel extends into body
+ *   Z: Inset from top/bottom by trough_inset_mm (above bottom extension)
  *
  * CONNECTS TO:
  *   - outer_shell: Subtracted from front face opening
@@ -193,49 +194,64 @@ module inner_cavity() {
 module light_trap_trough() {
     $fn = render_resolution;
 
-    // Calculate center offsets for trough placement
-    side_center_offset_mm = (wall_side_mm - trough_width_mm) / 2;
-    vert_center_offset_mm = (wall_vert_mm - trough_width_mm) / 2;
-
-    // Radius for rounded back and corners
+    // Radius for rounded back of channel
     trough_radius = trough_width_mm / 2;
 
-    // Moat dimensions (2D ring in XZ plane)
-    moat_outer_width = outer_width_mm - 2 * side_center_offset_mm;
-    moat_outer_height = outer_height_mm - 2 * vert_center_offset_mm;
+    // Moat outer boundary dimensions (in XZ plane)
+    moat_outer_width = outer_width_mm - 2 * trough_inset_mm;
+    moat_outer_height = outer_height_mm - 2 * trough_inset_mm;
+
+    // Moat inner boundary (opening inside the moat)
     moat_inner_width = moat_outer_width - 2 * trough_width_mm;
     moat_inner_height = moat_outer_height - 2 * trough_width_mm;
 
-    // 2D moat profile (rounded rectangle ring)
-    module moat_2d() {
-        difference() {
-            // Outer rounded rectangle
-            offset(r = trough_radius)
-                offset(delta = -trough_radius)
-                    square([moat_outer_width, moat_outer_height]);
-            // Inner rounded rectangle
-            translate([trough_width_mm, trough_width_mm])
-                offset(r = trough_radius)
-                    offset(delta = -trough_radius)
-                        square([moat_inner_width, moat_inner_height]);
-        }
+    // 2D moat profile - outer boundary (rounded corners)
+    module moat_outer_2d() {
+        offset(r = trough_radius)
+            offset(delta = -trough_radius)
+                square([moat_outer_width, moat_outer_height]);
+    }
+
+    // 2D moat profile - inner boundary (rounded corners)
+    module moat_inner_2d() {
+        offset(r = trough_radius)
+            offset(delta = -trough_radius)
+                square([moat_inner_width, moat_inner_height]);
     }
 
     // Position at front face, raised by bottom_extension
-    translate([side_center_offset_mm, outer_depth_mm, vert_center_offset_mm + bottom_extension_mm])
+    translate([trough_inset_mm, outer_depth_mm + csg_epsilon_mm, trough_inset_mm + bottom_extension_mm])
         rotate([90, 0, 0])
-            hull() {
-                // Front edge - thin extrusion (flat)
-                linear_extrude(height = csg_epsilon_mm)
-                    moat_2d();
-                // Back edge - offset inward and rounded with minkowski
-                translate([0, 0, trough_depth_mm])
-                    minkowski() {
-                        linear_extrude(height = csg_epsilon_mm)
-                            offset(delta = -trough_radius)
-                                moat_2d();
-                        sphere(r = trough_radius);
-                    }
+            difference() {
+                // Outer volume: flat front walls, rounded back
+                hull() {
+                    // Front - flat extrusion of outer boundary
+                    linear_extrude(height = csg_epsilon_mm)
+                        moat_outer_2d();
+                    // Back - rounded with minkowski sphere
+                    translate([trough_radius, trough_radius, trough_depth_mm])
+                        minkowski() {
+                            linear_extrude(height = csg_epsilon_mm)
+                                offset(delta = -trough_radius)
+                                    moat_outer_2d();
+                            sphere(r = trough_radius);
+                        }
+                }
+                // Inner volume: flat front walls, rounded back (subtracted to create channel)
+                hull() {
+                    // Front - flat extrusion of inner boundary
+                    translate([trough_width_mm, trough_width_mm, -csg_epsilon_mm])
+                        linear_extrude(height = csg_epsilon_mm * 2)
+                            moat_inner_2d();
+                    // Back - rounded with minkowski sphere
+                    translate([trough_width_mm + trough_radius, trough_width_mm + trough_radius, trough_depth_mm])
+                        minkowski() {
+                            linear_extrude(height = csg_epsilon_mm)
+                                offset(delta = -trough_radius)
+                                    moat_inner_2d();
+                            sphere(r = trough_radius);
+                        }
+                }
             }
 }
 
