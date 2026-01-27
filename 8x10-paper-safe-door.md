@@ -4,10 +4,10 @@
 
 This is a hinged door designed to fit the 8x10-paper-safe.scad body. The door swings open at the front of the safe, hinged at the bottom using a barrel hinge mechanism. The design includes a sealing ridge that fits into a trough on the safe body for improved closure, and holes for torsion springs to provide automatic closing action.
 
-The door is designed with filleted front edges for aesthetics and comfortable handling. A 5mm front extension provides additional depth for gripping, and finger grip grooves on the left and right edges make the door easy to open.
+The door is designed with filleted front edges for aesthetics and comfortable handling. The door panel is 11.35mm thick (6.35mm base + 5mm extension) for comfortable gripping, and finger grip grooves on the left and right edges make the door easy to open.
 
 **Key Features:**
-- 5mm front extension in front of the door panel
+- Door panel 11.35mm thick total (includes 5mm front extension)
 - Finger grip grooves on left/right edges (1mm deep, 2mm wide, top to halfway, rounded on all edges)
 - U-shaped sealing ridge on the back face
 - Barrel hinge at the bottom for smooth operation
@@ -38,8 +38,7 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
 | door_panel_fillet_mm | 3.175 | Corner rounding radius (0.125 inches) |
 | door_panel_width_mm | 228.6 | Same as safe outer width |
 | door_panel_total_height_mm | 78.2 | Full height including extensions |
-| **door_front Dimensions** | | |
-| door_front_extension_mm | 5 | Extension in front of door panel |
+| door_front_extension_mm | 5 | Additional thickness added to door panel |
 | **door_grip_grooves Dimensions** | | |
 | door_groove_depth_mm | 1 | Depth of grip grooves into door edge |
 | door_groove_width_mm | 2 | Width of grip grooves |
@@ -92,24 +91,23 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
         +Z (up)
            ^
            |
-      78.2 |  +---+---+
-           |  |   |   |
-           |  | F | D |
-           |  | R | O |
-           |  | O | O |
-           |  | N | R |
-           |  | T |   |
-      12.7 |  |   |   |  <- bottom_extension below body opening
-         0 +--O===+===+-------> +Y (back)
-              |   |   |
-             HINGE PANEL RIDGE
+      78.2 |  +-------+
+           |  |       |
+           |  |       |
+           |  | DOOR  |
+           |  | PANEL |
+           |  | 11.35 |
+           |  |       |
+      12.7 |  |       |  <- bottom_extension below body opening
+         0 +--O=======+-------> +Y (back)
+              |       |
+             HINGE   RIDGE
            (12.7 dia)
 
   Legend:
   O = Hinge barrel (rotates around X axis)
-  FRONT = Front extension (5mm)
-  DOOR/PANEL = Door panel (6.35mm thick)
-  RIDGE = Ridge protrusion (2.54mm deep)
+  DOOR PANEL = 11.35mm thick (6.35mm + 5mm extension)
+  RIDGE = Ridge protrusion (2.54mm deep, on back face)
 ```
 
 ### Front View (looking from front, -Y)
@@ -143,19 +141,11 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
 
 ### door_panel
 
-- **Purpose**: Main door surface that closes the front opening of the safe. Features rounded front corners for aesthetics and handling comfort, with a sharp back edge for flush sealing.
+- **Purpose**: Main door surface that closes the front opening of the safe. Features rounded front corners for aesthetics and handling comfort, with a sharp back edge for flush sealing. Includes integrated front extension for comfortable gripping.
 - **Position**: Origin at [0, 273.05, 0] (front-left-bottom corner at safe front face)
-- **Bounding Box**: [0, 273.05, 0] to [228.6, 279.4, 78.2]
-- **Size**: 228.6mm (W) x 6.35mm (D) x 78.2mm (H)
-- **Attachment**: Back face seals against front opening of safe body; connects to door_front and door_hinge
-
-### door_front
-
-- **Purpose**: Front extension that provides additional depth for comfortable gripping. Extends in front of the door panel.
-- **Position**: Origin at [0, 279.4, 0] (front-left-bottom at door panel front face)
-- **Bounding Box**: [0, 279.4, 0] to [228.6, 284.4, 78.2]
-- **Size**: 228.6mm (W) x 5mm (D) x 78.2mm (H)
-- **Attachment**: Flush with door_panel front face
+- **Bounding Box**: [0, 273.05, 0] to [228.6, 284.4, 78.2]
+- **Size**: 228.6mm (W) x 11.35mm (D) x 78.2mm (H)
+- **Attachment**: Back face seals against front opening of safe body; connects to door_ridge and door_hinge
 
 ### door_ridge
 
@@ -232,5 +222,6 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
 
 | Date | Change |
 |------|--------|
+| 2026-01-27 | Merged front extension into door_panel (now 11.35mm thick), reduced stack height to 2mm |
 | 2026-01-27 | Changed from back extension to front extension (5mm), updated grip grooves to 1mm deep x 2mm wide |
 | 2026-01-26 | Initial documentation created |

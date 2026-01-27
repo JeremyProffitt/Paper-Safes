@@ -21,8 +21,7 @@ include <common.scad>
  *
  * | Component        | Origin [X,Y,Z]              | Size [W,D,H]                          | Attaches To           |
  * |------------------|-----------------------------|---------------------------------------|-----------------------|
- * | door_panel       | [0, outer_depth, 0]         | [228.6, 6.35, 79.2]                   | door_front, door_hinge|
- * | door_front       | [0, outer_depth+6.35, 0]    | [228.6, 5, 79.2]                      | door_panel front face |
+ * | door_panel       | [0, outer_depth, 0]         | [228.6, 11.35, 78.2]                  | door_ridge, door_hinge|
  * | door_ridge       | [ridge_x, ridge_y, ridge_z] | [U-shape, 2.54 deep]                  | door_panel back face  |
  * | door_hinge       | [0, hinge_y, 0]             | [228.6, ~12.7, ~12.7]                 | door_panel bottom     |
  * | door_grip_grooves| (subtracted)                | [1 deep, 2 wide, half height]         | left/right edges      |
@@ -88,19 +87,19 @@ function door_spring_hole_right_pos() = [
 // ===========================================
 
 /**
- * Door Panel - Main door surface
+ * Door Panel - Main door surface with front extension
  *
  * POSITION:
- *   Origin: [0, outer_length, 0] (front-left-bottom corner)
+ *   Origin: [0, outer_depth_mm, 0] (front-left-bottom corner)
  *
  * BOUNDING BOX:
- *   Min: [0, outer_length, 0]
- *   Max: [outer_width, outer_length + thickness, total_height]
- *   Size: [228.6, 6.35, 76.2] mm
+ *   Min: [0, outer_depth_mm, 0]
+ *   Max: [outer_width_mm, outer_depth_mm + total_thickness, total_height_mm]
+ *   Size: [228.6, 11.35, 78.2] mm
  *
  * ALIGNMENT:
  *   X: Spans full width of safe opening
- *   Y: Back face flush with front of safe body, extends forward by thickness
+ *   Y: Back face flush with front of safe body, extends forward by total thickness
  *   Z: From ground level (Z=0) to top of opening
  *
  * CONNECTS TO:
@@ -109,6 +108,9 @@ function door_spring_hole_right_pos() = [
  *   - door_hinge: hinge attaches at bottom back edge
  */
 module door_panel() {
+    // Total door panel thickness includes front extension
+    total_thickness = door_panel_thickness_mm + door_front_extension_mm;
+
     translate([0, outer_depth_mm, 0])
         hull() {
             // Back edge - sharp (against the safe body)
@@ -116,50 +118,13 @@ module door_panel() {
                 cube([door_panel_width_mm, hull_slice_thickness_mm, door_panel_total_height_mm]);
 
             // Front corners - rounded with fillet
-            translate([door_panel_fillet_mm, door_panel_thickness_mm - door_panel_fillet_mm, door_panel_fillet_mm])
+            translate([door_panel_fillet_mm, total_thickness - door_panel_fillet_mm, door_panel_fillet_mm])
                 sphere(r = door_panel_fillet_mm);
-            translate([door_panel_width_mm - door_panel_fillet_mm, door_panel_thickness_mm - door_panel_fillet_mm, door_panel_fillet_mm])
+            translate([door_panel_width_mm - door_panel_fillet_mm, total_thickness - door_panel_fillet_mm, door_panel_fillet_mm])
                 sphere(r = door_panel_fillet_mm);
-            translate([door_panel_fillet_mm, door_panel_thickness_mm - door_panel_fillet_mm, door_panel_total_height_mm - door_panel_fillet_mm])
+            translate([door_panel_fillet_mm, total_thickness - door_panel_fillet_mm, door_panel_total_height_mm - door_panel_fillet_mm])
                 sphere(r = door_panel_fillet_mm);
-            translate([door_panel_width_mm - door_panel_fillet_mm, door_panel_thickness_mm - door_panel_fillet_mm, door_panel_total_height_mm - door_panel_fillet_mm])
-                sphere(r = door_panel_fillet_mm);
-        }
-}
-
-/**
- * Door Front Extension - Additional thickness in front of door panel
- *
- * POSITION:
- *   Origin: [0, outer_depth_mm + door_panel_thickness_mm, 0]
- *
- * BOUNDING BOX:
- *   Min: [0, outer_depth_mm + door_panel_thickness_mm, 0]
- *   Max: [outer_width_mm, outer_depth_mm + door_panel_thickness_mm + door_front_extension_mm, total_height_mm]
- *   Size: [228.6, 5, 79.2] mm
- *
- * GEOMETRY:
- *   - Extends 5mm in front of the door panel front face
- *   - Rounded front corners matching door panel fillet
- *
- * CONNECTS TO:
- *   - door_panel: flush with front face
- */
-module door_front() {
-    translate([0, outer_depth_mm + door_panel_thickness_mm, 0])
-        hull() {
-            // Back edge (meets door panel front) - sharp to match
-            translate([0, 0, 0])
-                cube([door_panel_width_mm, hull_slice_thickness_mm, door_panel_total_height_mm]);
-
-            // Front corners - rounded with fillet
-            translate([door_panel_fillet_mm, door_front_extension_mm - door_panel_fillet_mm, door_panel_fillet_mm])
-                sphere(r = door_panel_fillet_mm);
-            translate([door_panel_width_mm - door_panel_fillet_mm, door_front_extension_mm - door_panel_fillet_mm, door_panel_fillet_mm])
-                sphere(r = door_panel_fillet_mm);
-            translate([door_panel_fillet_mm, door_front_extension_mm - door_panel_fillet_mm, door_panel_total_height_mm - door_panel_fillet_mm])
-                sphere(r = door_panel_fillet_mm);
-            translate([door_panel_width_mm - door_panel_fillet_mm, door_front_extension_mm - door_panel_fillet_mm, door_panel_total_height_mm - door_panel_fillet_mm])
+            translate([door_panel_width_mm - door_panel_fillet_mm, total_thickness - door_panel_fillet_mm, door_panel_total_height_mm - door_panel_fillet_mm])
                 sphere(r = door_panel_fillet_mm);
         }
 }
@@ -408,15 +373,15 @@ module door_spring_holes() {
  * Complete Door - Full door assembly with all components
  *
  * POSITION:
- *   Origin: [0, outer_depth, 0] (front-left-bottom at safe front face)
+ *   Origin: [0, outer_depth_mm, 0] (front-left-bottom at safe front face)
  *
  * BOUNDING BOX:
- *   Min: [0, outer_depth - knuckle_radius, 0]
- *   Max: [outer_width, outer_depth + thickness + front_extension, total_height]
+ *   Min: [0, outer_depth_mm - knuckle_radius, 0]
+ *   Max: [outer_width_mm, outer_depth_mm + 11.35mm, total_height_mm]
  *
  * ALIGNMENT:
  *   X: Spans full width of safe
- *   Y: Front extends 5mm beyond door panel, hinge extends backward from panel back
+ *   Y: Door panel (11.35mm thick) extends forward from safe front, hinge extends backward
  *   Z: From ground (Z=0) to top of opening
  *
  * CONNECTS TO:
@@ -426,7 +391,6 @@ module door() {
     difference() {
         union() {
             door_panel();
-            //door_front();
             door_ridge();
             door_hinge();
         }
@@ -468,7 +432,6 @@ module assembly_colored() {
     difference() {
         union() {
             color("SteelBlue")    door_panel();
-            color("SlateGray")    door_front();
             color("DarkOrange")   door_ridge();
             color("ForestGreen")  door_hinge();
         }
@@ -478,12 +441,11 @@ module assembly_colored() {
 }
 
 /**
- * Assembly Exploded - Exploded view separating components along Z axis
+ * Assembly Exploded - Exploded view separating components along Y axis
  * Useful for understanding how components fit together
  */
 module assembly_exploded(separation = exploded_separation_mm) {
     translate([0, 0, 0])              door_panel();
-    translate([0, separation/2, 0])   door_front();
     translate([0, -separation, 0])    door_ridge();
     translate([0, 0, -separation])    door_hinge();
 }
