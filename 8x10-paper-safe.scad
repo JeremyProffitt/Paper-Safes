@@ -2,10 +2,11 @@
 //
 // Specifications:
 // - Inner: 8.5" wide x 10.5" long x 2" high
-// - Outer: 9" wide x 10.75" long x 2.5" high
+// - Outer: 9" wide x 10.75" long x 2.5" high + 3mm stacking extension
 // - Open ONLY on the front 2" x 9" face
 // - 0.125" light trap trough around the opening perimeter
 // - 0.125" rounded edges on exterior and interior
+// - Stackable: 3mm tapered foot on bottom, matching inset on top
 
 include <common.scad>
 
@@ -34,14 +35,18 @@ test_print_depth_mm = 50;  // Depth of test print section from front
  *
  * | Component          | Origin [X,Y,Z]              | Size [W,D,H]                              | Attaches To           |
  * |--------------------|-----------------------------|--------------------------------------------|----------------------|
- * | outer_shell        | [0, 0, 0]                   | [228.6, 273.05, 76.2]                     | (ground)             |
+ * | outer_shell        | [0, 0, 0]                   | [228.6, 273.05, 79.2]                     | (ground)             |
  * | inner_cavity       | [6.35, 6.35, 19.05]         | [215.9, 266.7+, 50.8]                     | inside outer_shell   |
  * | light_trap_trough  | [~1.59, 273.05, ~14.27]     | [~225.4, 3.175+, ~47.6] (ring shape)      | front face opening   |
  * | body_hinge         | [0, 273.05, 0]              | [228.6, ~12.7, ~12.7]                     | front bottom edge    |
+ * | stack_foot         | [10, 10, 0]                 | [208.6, 253.05, 3] (tapered)              | bottom of shell      |
+ * | stack_inset        | [10, 10, 76.2]              | [208.6, 253.05, 3] (tapered, subtracted)  | top of shell         |
  *
  * Notes:
  * - outer_length_mm = 273.05 mm (10.75")
- * - total_outer_height_mm = 76.2 mm (3" = 2.5" + 0.5" bottom extension)
+ * - total_outer_height_mm = 79.2 mm (3" + 3mm stacking extension)
+ * - Inner cavity unchanged at 50.8mm height
+ * - Stacking features: 3mm foot on bottom, 3mm inset on top
  * - All dimensions derived from inch specifications
  */
 
@@ -377,6 +382,128 @@ module body_spring_holes() {
 }
 
 /**
+ * Stack Foot - Tapered foot on bottom for stacking
+ *
+ * POSITION:
+ *   Origin: [0, 0, 0] (front-left-bottom corner)
+ *
+ * BOUNDING BOX:
+ *   Min: [stack_inset_mm, stack_inset_mm, 0]
+ *   Max: [outer_width_mm - stack_inset_mm, outer_depth_mm - stack_inset_mm, stack_height_mm]
+ *
+ * GEOMETRY:
+ *   - Base (Z=0): inset 10mm from outer edges
+ *   - Top (Z=3mm): inset 13mm from outer edges (45° slope)
+ *   - Rounded corners matching body fillet
+ *
+ * CONNECTS TO:
+ *   - outer_shell: attached at bottom
+ *   - stack_inset: mates with inset on top of another safe
+ */
+module stack_foot() {
+    $fn = render_resolution;
+
+    // Calculate dimensions at base and top
+    // At 45°, horizontal inset equals vertical rise
+    base_inset = stack_inset_mm;
+    top_inset = stack_inset_mm + stack_height_mm;  // 13mm at top
+
+    // Base rectangle dimensions (at Z=0)
+    base_width = outer_width_mm - 2 * base_inset;
+    base_depth = outer_depth_mm - 2 * base_inset;
+
+    // Top rectangle dimensions (at Z=stack_height)
+    top_width = outer_width_mm - 2 * top_inset;
+    top_depth = outer_depth_mm - 2 * top_inset;
+
+    hull() {
+        // Bottom rounded rectangle
+        translate([base_inset + stack_corner_radius_mm, base_inset + stack_corner_radius_mm, 0])
+            cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
+        translate([outer_width_mm - base_inset - stack_corner_radius_mm, base_inset + stack_corner_radius_mm, 0])
+            cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
+        translate([base_inset + stack_corner_radius_mm, outer_depth_mm - base_inset - stack_corner_radius_mm, 0])
+            cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
+        translate([outer_width_mm - base_inset - stack_corner_radius_mm, outer_depth_mm - base_inset - stack_corner_radius_mm, 0])
+            cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
+
+        // Top rounded rectangle
+        translate([top_inset + stack_corner_radius_mm, top_inset + stack_corner_radius_mm, stack_height_mm])
+            cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
+        translate([outer_width_mm - top_inset - stack_corner_radius_mm, top_inset + stack_corner_radius_mm, stack_height_mm])
+            cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
+        translate([top_inset + stack_corner_radius_mm, outer_depth_mm - top_inset - stack_corner_radius_mm, stack_height_mm])
+            cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
+        translate([outer_width_mm - top_inset - stack_corner_radius_mm, outer_depth_mm - top_inset - stack_corner_radius_mm, stack_height_mm])
+            cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
+    }
+}
+
+/**
+ * Stack Inset - Recessed area on top for stacking
+ *
+ * POSITION:
+ *   Origin: Top of body, used as subtraction
+ *
+ * BOUNDING BOX:
+ *   Min: [stack_inset_mm, stack_inset_mm, total_height_mm - stack_height_mm]
+ *   Max: [outer_width_mm - stack_inset_mm, outer_depth_mm - stack_inset_mm, total_height_mm]
+ *
+ * GEOMETRY:
+ *   - Top (Z=total_height): inset 10mm from outer edges
+ *   - Bottom (Z=total_height-3mm): inset 13mm from outer edges (45° slope)
+ *   - Rounded corners matching body fillet
+ *   - Small clearance added for easy stacking
+ *
+ * CONNECTS TO:
+ *   - outer_shell: subtracted from top
+ *   - stack_foot: receives foot from safe stacked above
+ */
+module stack_inset() {
+    $fn = render_resolution;
+
+    // Add small clearance for easy stacking (0.2mm on each side)
+    clearance = 0.2;
+
+    // Calculate dimensions at top and bottom of inset
+    // At 45°, horizontal inset equals vertical rise
+    top_inset = stack_inset_mm - clearance;  // Slightly larger at top
+    bottom_inset = stack_inset_mm + stack_height_mm - clearance;  // Slightly larger at bottom
+
+    // Top rectangle dimensions (at Z=total_height)
+    top_width = outer_width_mm - 2 * top_inset;
+    top_depth = outer_depth_mm - 2 * top_inset;
+
+    // Bottom rectangle dimensions (at Z=total_height-stack_height)
+    bottom_width = outer_width_mm - 2 * bottom_inset;
+    bottom_depth = outer_depth_mm - 2 * bottom_inset;
+
+    inset_bottom_z = total_height_mm - stack_height_mm;
+
+    hull() {
+        // Bottom of inset (smaller, inside)
+        translate([bottom_inset + stack_corner_radius_mm, bottom_inset + stack_corner_radius_mm, inset_bottom_z])
+            cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
+        translate([outer_width_mm - bottom_inset - stack_corner_radius_mm, bottom_inset + stack_corner_radius_mm, inset_bottom_z])
+            cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
+        translate([bottom_inset + stack_corner_radius_mm, outer_depth_mm - bottom_inset - stack_corner_radius_mm, inset_bottom_z])
+            cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
+        translate([outer_width_mm - bottom_inset - stack_corner_radius_mm, outer_depth_mm - bottom_inset - stack_corner_radius_mm, inset_bottom_z])
+            cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
+
+        // Top of inset (larger, at surface)
+        translate([top_inset + stack_corner_radius_mm, top_inset + stack_corner_radius_mm, total_height_mm])
+            cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
+        translate([outer_width_mm - top_inset - stack_corner_radius_mm, top_inset + stack_corner_radius_mm, total_height_mm])
+            cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
+        translate([top_inset + stack_corner_radius_mm, outer_depth_mm - top_inset - stack_corner_radius_mm, total_height_mm])
+            cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
+        translate([outer_width_mm - top_inset - stack_corner_radius_mm, outer_depth_mm - top_inset - stack_corner_radius_mm, total_height_mm])
+            cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
+    }
+}
+
+/**
  * Paper Safe Body - Complete body assembly without door
  *
  * POSITION:
@@ -384,8 +511,8 @@ module body_spring_holes() {
  *
  * BOUNDING BOX:
  *   Min: [0, 0, 0]
- *   Max: [228.6, 285.75, 76.2]
- *   Size: [228.6, 285.75, 76.2] mm
+ *   Max: [228.6, 285.75, 79.2]
+ *   Size: [228.6, 285.75, 79.2] mm
  *
  * ALIGNMENT:
  *   Front face (opening) at Y = 273.05 mm
@@ -395,6 +522,7 @@ module body_spring_holes() {
  *   - Door: Via interleaved hinge knuckles
  *   - Hinge pin: Through body and door knuckles
  *   - Springs: Via spring holes
+ *   - Stacking: stack_foot on bottom, stack_inset on top
  */
 module paper_safe() {
     difference() {
@@ -405,8 +533,10 @@ module paper_safe() {
                 light_trap_trough();
             }
             body_hinge();
+            stack_foot();
         }
         body_spring_holes();
+        stack_inset();
     }
 }
 

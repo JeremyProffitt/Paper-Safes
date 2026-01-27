@@ -24,7 +24,8 @@ Note: Use `include` (not `use`) because this file defines variables, not just mo
 | outer_depth_mm | 273.05 | Total depth (10.75") |
 | outer_height_mm | 63.5 | Height without extension (2.5") |
 | bottom_extension_mm | 12.7 | Extra solid below cavity (0.5") |
-| total_height_mm | 76.2 | Full height including extension (3") |
+| stack_extension_mm | 3 | Extra height on top for stacking |
+| total_height_mm | 79.2 | Full height including extensions (3" + 3mm) |
 | **Inner Cavity** | | |
 | inner_width_mm | 215.9 | Interior width (8.5") |
 | inner_depth_mm | 266.7 | Interior depth (10.5") |
@@ -52,6 +53,11 @@ Note: Use `include` (not `use`) because this file defines variables, not just mo
 | spring_hole_diameter_mm | 2.54 | Spring hole diameter (0.1") |
 | spring_hole_depth_mm | 50.8 | Spring hole depth (2") |
 | spring_clearance_mm | 2.54 | Space for spring at hinge ends (0.1") |
+| **Stacking** | | |
+| stack_height_mm | 3 | Height of foot and depth of inset |
+| stack_inset_mm | 10 | Inset from outer edges at base |
+| stack_slope_degrees | 45 | Slope angle of foot sides |
+| stack_corner_radius_mm | 3.175 | Corner rounding (matches fillet) |
 | **Door Panel** | | |
 | door_panel_thickness_mm | 6.35 | Door panel thickness (0.25") |
 | door_panel_fillet_mm | 3.175 | Door corner rounding (0.125") |

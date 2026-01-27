@@ -6,6 +6,8 @@ The Paper Safe is a 3D printable light-tight container designed to safely store 
 
 The body opens at the front face only, with a 0.5" solid bottom extension below the cavity for structural rigidity. All exterior edges (except the front face) and interior cavity edges are rounded with a 0.125" fillet radius for comfortable handling and easier printing.
 
+**Stacking Feature**: The safe is designed to stack securely. A 3mm tapered foot on the bottom mates with a matching 3mm inset on the top, allowing multiple safes to be stacked with positive locking. The foot/inset have 45° sloped sides and are inset 10mm from the outer edges.
+
 ## Dimensions
 
 | Parameter | Value | Description |
@@ -20,7 +22,8 @@ The body opens at the front face only, with a 0.5" solid bottom extension below 
 | outer_shell_depth_mm | 273.05 | Depth of outer shell (10.75") - Y dimension |
 | outer_shell_height_mm | 63.5 | Height without extension (2.5") - Z dimension |
 | outer_shell_bottom_extension_mm | 12.7 | Extra solid below cavity (0.5") |
-| outer_shell_total_height_mm | 76.2 | Total height including extension (3") |
+| outer_shell_stack_extension_mm | 3 | Extra height on top for stacking |
+| outer_shell_total_height_mm | 79.2 | Total height including extensions (3" + 3mm) |
 | **inner_cavity** | | |
 | inner_cavity_width_mm | 215.9 | Width of cavity (8.5") - X dimension |
 | inner_cavity_depth_mm | 266.7 | Depth of cavity (10.5") - Y dimension |
@@ -43,6 +46,11 @@ The body opens at the front face only, with a 0.5" solid bottom extension below 
 | spring_hole_depth_mm | 50.8 | Spring hole depth (2") |
 | spring_clearance_mm | 2.54 | Space for spring at hinge ends (0.1") |
 | spring_under_pin_hole_diameter_mm | 2.54 | Hole diameter under pin (0.1") |
+| **stacking** | | |
+| stack_height_mm | 3 | Height of foot and depth of inset |
+| stack_inset_mm | 10 | Inset from outer edges at base |
+| stack_slope_degrees | 45 | Slope angle of foot/inset sides |
+| stack_corner_radius_mm | 3.175 | Corner rounding (matches fillet) |
 | **render** | | |
 | render_resolution | 50 | $fn value for smooth curves |
 
@@ -203,16 +211,43 @@ The body opens at the front face only, with a 0.5" solid bottom extension below 
   - Hole depth: 50.8 mm (2")
 - **Attachment**: Subtracted from body_hinge and outer_shell
 
+### stack_foot
+
+- **Purpose**: Tapered foot on bottom for secure stacking
+- **Position**: Origin [10, 10, 0] (inset from outer edges)
+- **Bounding Box**: [10, 10, 0] to [218.6, 263.05, 3]
+- **Size**: 208.6 x 253.05 x 3 mm (tapered)
+- **Features**:
+  - Base (Z=0): inset 10mm from outer edges
+  - Top (Z=3mm): inset 13mm from outer edges (45° slope)
+  - Rounded corners matching body fillet radius
+- **Attachment**: Unioned with outer_shell at bottom
+
+### stack_inset
+
+- **Purpose**: Recessed area on top to receive foot from stacked safe above
+- **Position**: Origin [10, 10, 76.2] (top of body, inset from edges)
+- **Bounding Box**: [10, 10, 76.2] to [218.6, 263.05, 79.2]
+- **Size**: 208.6 x 253.05 x 3 mm (tapered, subtracted)
+- **Features**:
+  - Top (Z=79.2): inset 10mm from outer edges (with 0.2mm clearance)
+  - Bottom (Z=76.2): inset 13mm from outer edges (45° slope)
+  - Rounded corners matching body fillet radius
+  - 0.2mm clearance for easy stacking
+- **Attachment**: Subtracted from outer_shell at top
+
 ### paper_safe (main assembly module)
 
 - **Purpose**: Complete body assembly combining all components
 - **Position**: Origin [0, 0, 0]
-- **Bounding Box**: [0, 0, 0] to [228.6, 285.75, 76.2]
-- **Size**: 228.6 x 285.75 x 76.2 mm
+- **Bounding Box**: [0, 0, 0] to [228.6, 285.75, 79.2]
+- **Size**: 228.6 x 285.75 x 79.2 mm
 - **Construction**:
   1. outer_shell - inner_cavity - light_trap_trough
   2. + body_hinge
-  3. - body_spring_holes
+  3. + stack_foot
+  4. - body_spring_holes
+  5. - stack_inset
 
 ## Assembly Notes
 

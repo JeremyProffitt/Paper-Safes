@@ -37,7 +37,7 @@ $fn = render_resolution;
 // LOCAL DERIVED DIMENSIONS
 // ===========================================
 door_panel_width_mm = outer_width_mm;           // Same as safe outer width
-door_panel_total_height_mm = bottom_extension_mm + outer_height_mm;  // Full height including extension
+door_panel_total_height_mm = total_height_mm;   // Full height including extensions (79.2mm)
 
 // ===========================================
 // CONNECTION INTERFACES

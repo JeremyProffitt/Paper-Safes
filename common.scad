@@ -24,7 +24,8 @@ outer_width_mm = 9 * inch_to_mm;              // 228.6 mm - Total width
 outer_depth_mm = 10.75 * inch_to_mm;          // 273.05 mm - Total depth
 outer_height_mm = 2.5 * inch_to_mm;           // 63.5 mm - Height (without extension)
 bottom_extension_mm = 0.5 * inch_to_mm;       // 12.7 mm - Extra solid below cavity
-total_height_mm = outer_height_mm + bottom_extension_mm;  // 76.2 mm
+stack_extension_mm = 3;                        // 3 mm - Extra height on top for stacking
+total_height_mm = outer_height_mm + bottom_extension_mm + stack_extension_mm;  // 79.2 mm
 
 // --- Inner Cavity Dimensions ---
 inner_width_mm = 8.5 * inch_to_mm;            // 215.9 mm - Interior width
@@ -64,6 +65,14 @@ hinge_pin_clearance_mm = 0.02 * inch_to_mm;   // 0.508 mm - Pin hole clearance
 spring_hole_diameter_mm = 0.1 * inch_to_mm;   // 2.54 mm - Spring hole diameter
 spring_hole_depth_mm = 2 * inch_to_mm;        // 50.8 mm - Spring hole depth
 spring_clearance_mm = 2;                      // 2 mm - Space for spring at hinge ends
+
+// ===========================================
+// STACKING DIMENSIONS
+// ===========================================
+stack_height_mm = 3;                          // Height of foot and depth of inset
+stack_inset_mm = 10;                          // Inset from outer edges at base
+stack_slope_degrees = 45;                     // Slope angle of foot sides
+stack_corner_radius_mm = fillet_radius_mm;    // Corner rounding (matches body fillet)
 
 // ===========================================
 // DOOR PANEL DIMENSIONS
