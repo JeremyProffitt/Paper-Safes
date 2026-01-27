@@ -24,7 +24,6 @@ include <common.scad>
  * | door_panel       | [0, outer_depth, 0]         | [228.6, 11.35, 78.2]                  | door_ridge, door_hinge|
  * | door_ridge       | [ridge_x, ridge_y, ridge_z] | [U-shape, 2.54 deep]                  | door_panel back face  |
  * | door_hinge       | [0, hinge_y, 0]             | [228.6, ~12.7, ~12.7]                 | door_panel bottom     |
- * | door_grip_grooves| (subtracted)                | [1 deep, 3 wide, half height]         | left/right edges      |
  * | door_spring_holes| (subtracted from door)      | cylindrical holes                     | door body             |
  *
  */
@@ -126,59 +125,6 @@ module door_panel() {
                 sphere(r = door_panel_fillet_mm);
             translate([door_panel_width_mm - door_panel_fillet_mm, total_thickness - door_panel_fillet_mm, door_panel_total_height_mm - door_panel_fillet_mm])
                 sphere(r = door_panel_fillet_mm);
-        }
-}
-
-/**
- * Door Grip Grooves - Finger grooves on left and right edges
- *
- * POSITION:
- *   Left groove: X = 0 to door_groove_depth_mm
- *   Right groove: X = outer_width_mm - door_groove_depth_mm to outer_width_mm
- *
- * GEOMETRY:
- *   - 1mm deep into door from each side edge
- *   - 3mm wide
- *   - Extends from top down to halfway
- *   - Rounded on left/right (semicircular cross-section)
- *
- * CONNECTS TO:
- *   - door_panel: subtracted to create grip areas
- */
-module door_grip_grooves() {
-    groove_start_z = door_panel_total_height_mm;  // Start at top
-    groove_end_z = door_panel_total_height_mm * door_groove_height_ratio;  // End halfway down
-    groove_length = groove_start_z - groove_end_z;
-    groove_radius = door_groove_width_mm / 2;  // 1.5mm radius for 3mm wide groove
-
-    // Total door depth including front extension
-    total_door_depth = door_panel_thickness_mm + door_front_extension_mm;
-    door_center_y = outer_depth_mm + total_door_depth / 2;
-
-    // Left groove - semicircular cross-section, rounded at bottom
-    translate([0, door_center_y, groove_end_z])
-        hull() {
-            // Bottom rounded end (sphere for fully rounded terminus)
-            translate([door_groove_depth_mm / 2, 0, groove_radius])
-                rotate([90, 0, 0])
-                    cylinder(r = groove_radius, h = total_door_depth + 2 * csg_epsilon_mm, center = true);
-            // Top (extends past top of door for clean cut)
-            translate([door_groove_depth_mm / 2, 0, groove_length + groove_radius + csg_epsilon_mm])
-                rotate([90, 0, 0])
-                    cylinder(r = groove_radius, h = total_door_depth + 2 * csg_epsilon_mm, center = true);
-        }
-
-    // Right groove - semicircular cross-section, rounded at bottom
-    translate([outer_width_mm, door_center_y, groove_end_z])
-        hull() {
-            // Bottom rounded end
-            translate([-door_groove_depth_mm / 2, 0, groove_radius])
-                rotate([90, 0, 0])
-                    cylinder(r = groove_radius, h = total_door_depth + 2 * csg_epsilon_mm, center = true);
-            // Top (extends past top of door for clean cut)
-            translate([-door_groove_depth_mm / 2, 0, groove_length + groove_radius + csg_epsilon_mm])
-                rotate([90, 0, 0])
-                    cylinder(r = groove_radius, h = total_door_depth + 2 * csg_epsilon_mm, center = true);
         }
 }
 
@@ -395,7 +341,6 @@ module door() {
             door_hinge();
         }
         door_spring_holes();
-        door_grip_grooves();
     }
 }
 
@@ -436,7 +381,6 @@ module assembly_colored() {
             color("ForestGreen")  door_hinge();
         }
         color("Red") door_spring_holes();
-        color("Yellow") door_grip_grooves();
     }
 }
 

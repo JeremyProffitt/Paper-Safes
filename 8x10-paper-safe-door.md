@@ -4,11 +4,10 @@
 
 This is a hinged door designed to fit the 8x10-paper-safe.scad body. The door swings open at the front of the safe, hinged at the bottom using a barrel hinge mechanism. The design includes a sealing ridge that fits into a trough on the safe body for improved closure, and holes for torsion springs to provide automatic closing action.
 
-The door is designed with filleted front edges for aesthetics and comfortable handling. The door panel is 11.35mm thick (6.35mm base + 5mm extension) for comfortable gripping, and finger grip grooves on the left and right edges make the door easy to open.
+The door is designed with filleted front edges for aesthetics and comfortable handling. The door panel is 11.35mm thick (6.35mm base + 5mm extension) for comfortable gripping.
 
 **Key Features:**
 - Door panel 11.35mm thick total (includes 5mm front extension)
-- Finger grip grooves on left/right edges (1mm deep, 3mm wide, top to halfway, rounded on left/right)
 - U-shaped sealing ridge on the back face
 - Barrel hinge at the bottom for smooth operation
 
@@ -39,10 +38,6 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
 | door_panel_width_mm | 228.6 | Same as safe outer width |
 | door_panel_total_height_mm | 78.2 | Full height including extensions |
 | door_front_extension_mm | 5 | Additional thickness added to door panel |
-| **door_grip_grooves Dimensions** | | |
-| door_groove_depth_mm | 1 | Depth of grip grooves into door edge |
-| door_groove_width_mm | 3 | Width of grip grooves |
-| door_groove_height_ratio | 0.5 | Grooves extend from top to halfway down |
 | **door_ridge Dimensions** | | |
 | door_ridge_width_mm | 2.54 | Width of sealing ridge (0.1 inches) |
 | door_ridge_depth_mm | 2.54 | Depth of ridge into trough (0.1 inches) |
