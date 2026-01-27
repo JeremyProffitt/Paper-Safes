@@ -62,6 +62,11 @@ Note: Use `include` (not `use`) because this file defines variables, not just mo
 | **Door Panel** | | |
 | door_panel_thickness_mm | 6.35 | Door panel thickness (0.25") |
 | door_panel_fillet_mm | 3.175 | Door corner rounding (0.125") |
+| door_back_extension_mm | 5 | Extension behind door panel |
+| **Door Grip Grooves** | | |
+| door_groove_depth_mm | 3 | Depth of grip grooves |
+| door_groove_width_mm | 5 | Width of grip grooves |
+| door_groove_height_ratio | 0.5 | Grooves extend from top to halfway |
 | **Door Ridge** | | |
 | door_ridge_width_mm | 2.54 | Sealing ridge width (0.1") |
 | door_ridge_depth_mm | 2.54 | Ridge depth into trough (0.1") |

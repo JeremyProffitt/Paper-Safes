@@ -80,6 +80,12 @@ stack_tolerance_mm = 0.5;                     // Tolerance added to inset for fi
 // ===========================================
 door_panel_thickness_mm = 0.25 * inch_to_mm;  // 6.35 mm - Thickness of door panel
 door_panel_fillet_mm = 0.125 * inch_to_mm;    // 3.175 mm - Corner rounding radius
+door_back_extension_mm = 5;                    // 5 mm - Extension behind door panel
+
+// --- Door Grip Grooves ---
+door_groove_depth_mm = 3;                      // 3 mm - Depth of grip grooves
+door_groove_width_mm = 5;                      // 5 mm - Width of grip grooves
+door_groove_height_ratio = 0.5;                // Grooves extend from top to halfway down
 
 // --- Door Ridge (sealing ridge on back of door) ---
 door_ridge_width_mm = 0.1 * inch_to_mm;       // 2.54 mm - Width of sealing ridge
