@@ -65,7 +65,7 @@ Note: Use `include` (not `use`) because this file defines variables, not just mo
 | door_front_extension_mm | 5 | Extension in front of door panel |
 | **Door Grip Grooves** | | |
 | door_groove_depth_mm | 1 | Depth of grip grooves |
-| door_groove_width_mm | 2 | Width of grip grooves |
+| door_groove_width_mm | 3 | Width of grip grooves |
 | door_groove_height_ratio | 0.5 | Grooves extend from top to halfway |
 | **Door Ridge** | | |
 | door_ridge_width_mm | 2.54 | Sealing ridge width (0.1") |

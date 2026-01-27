@@ -8,7 +8,7 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
 
 **Key Features:**
 - Door panel 11.35mm thick total (includes 5mm front extension)
-- Finger grip grooves on left/right edges (1mm deep, 2mm wide, top to halfway, rounded on all edges)
+- Finger grip grooves on left/right edges (1mm deep, 3mm wide, top to halfway, rounded on left/right)
 - U-shaped sealing ridge on the back face
 - Barrel hinge at the bottom for smooth operation
 
@@ -41,7 +41,7 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
 | door_front_extension_mm | 5 | Additional thickness added to door panel |
 | **door_grip_grooves Dimensions** | | |
 | door_groove_depth_mm | 1 | Depth of grip grooves into door edge |
-| door_groove_width_mm | 2 | Width of grip grooves |
+| door_groove_width_mm | 3 | Width of grip grooves |
 | door_groove_height_ratio | 0.5 | Grooves extend from top to halfway down |
 | **door_ridge Dimensions** | | |
 | door_ridge_width_mm | 2.54 | Width of sealing ridge (0.1 inches) |

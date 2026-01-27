@@ -24,7 +24,7 @@ include <common.scad>
  * | door_panel       | [0, outer_depth, 0]         | [228.6, 11.35, 78.2]                  | door_ridge, door_hinge|
  * | door_ridge       | [ridge_x, ridge_y, ridge_z] | [U-shape, 2.54 deep]                  | door_panel back face  |
  * | door_hinge       | [0, hinge_y, 0]             | [228.6, ~12.7, ~12.7]                 | door_panel bottom     |
- * | door_grip_grooves| (subtracted)                | [1 deep, 2 wide, half height]         | left/right edges      |
+ * | door_grip_grooves| (subtracted)                | [1 deep, 3 wide, half height]         | left/right edges      |
  * | door_spring_holes| (subtracted from door)      | cylindrical holes                     | door body             |
  *
  */
@@ -138,18 +138,18 @@ module door_panel() {
  *
  * GEOMETRY:
  *   - 1mm deep into door from each side edge
- *   - 2mm wide
+ *   - 3mm wide
  *   - Extends from top down to halfway
- *   - Rounded on all edges (semicircular cross-section)
+ *   - Rounded on left/right (semicircular cross-section)
  *
  * CONNECTS TO:
- *   - door_panel and door_front: subtracted to create grip areas
+ *   - door_panel: subtracted to create grip areas
  */
 module door_grip_grooves() {
     groove_start_z = door_panel_total_height_mm;  // Start at top
     groove_end_z = door_panel_total_height_mm * door_groove_height_ratio;  // End halfway down
     groove_length = groove_start_z - groove_end_z;
-    groove_radius = door_groove_width_mm / 2;  // 1mm radius for 2mm wide groove
+    groove_radius = door_groove_width_mm / 2;  // 1.5mm radius for 3mm wide groove
 
     // Total door depth including front extension
     total_door_depth = door_panel_thickness_mm + door_front_extension_mm;

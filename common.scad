@@ -84,7 +84,7 @@ door_front_extension_mm = 5;                   // 5 mm - Extension in front of d
 
 // --- Door Grip Grooves ---
 door_groove_depth_mm = 1;                      // 1 mm - Depth of grip grooves
-door_groove_width_mm = 2;                      // 2 mm - Width of grip grooves
+door_groove_width_mm = 3;                      // 3 mm - Width of grip grooves
 door_groove_height_ratio = 0.5;                // Grooves extend from top to halfway down
 
 // --- Door Ridge (sealing ridge on back of door) ---
