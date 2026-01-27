@@ -22,8 +22,8 @@ The body opens at the front face only, with a 0.5" solid bottom extension below 
 | outer_shell_depth_mm | 273.05 | Depth of outer shell (10.75") - Y dimension |
 | outer_shell_height_mm | 63.5 | Height without extension (2.5") - Z dimension |
 | outer_shell_bottom_extension_mm | 12.7 | Extra solid below cavity (0.5") |
-| outer_shell_stack_extension_mm | 3 | Extra height on top for stacking |
-| outer_shell_total_height_mm | 79.2 | Total height including extensions (3" + 3mm) |
+| outer_shell_stack_extension_mm | 2 | Extra height on top for stacking |
+| outer_shell_total_height_mm | 78.2 | Total height including extensions (3" + 2mm) |
 | **inner_cavity** | | |
 | inner_cavity_width_mm | 215.9 | Width of cavity (8.5") - X dimension |
 | inner_cavity_depth_mm | 266.7 | Depth of cavity (10.5") - Y dimension |
@@ -47,7 +47,7 @@ The body opens at the front face only, with a 0.5" solid bottom extension below 
 | spring_clearance_mm | 2.54 | Space for spring at hinge ends (0.1") |
 | spring_under_pin_hole_diameter_mm | 2.54 | Hole diameter under pin (0.1") |
 | **stacking** | | |
-| stack_height_mm | 3 | Height of foot and depth of inset |
+| stack_height_mm | 2 | Height of foot and depth of inset |
 | stack_inset_mm | 10 | Inset from outer edges at wider end |
 | stack_slope_degrees | 45 | Slope angle of foot/inset sides |
 | stack_corner_radius_mm | 3.175 | Corner rounding (matches fillet) |
@@ -215,11 +215,11 @@ The body opens at the front face only, with a 0.5" solid bottom extension below 
 ### stack_foot
 
 - **Purpose**: Tapered foot on bottom for secure stacking
-- **Position**: Origin [13, 13, -3] (extends below main body)
-- **Bounding Box**: [13, 13, -3] to [215.6, 260.05, 0]
-- **Size**: 202.6 x 247.05 x 3 mm at base, expanding to 208.6 x 253.05 at top
+- **Position**: Origin [12, 12, -2] (extends below main body)
+- **Bounding Box**: [12, 12, -2] to [216.6, 261.05, 0]
+- **Size**: 204.6 x 249.05 x 2 mm at base, expanding to 208.6 x 253.05 at top
 - **Features**:
-  - Base (Z=-3mm): inset 13mm from outer edges (smaller, narrower end)
+  - Base (Z=-2mm): inset 12mm from outer edges (smaller, narrower end)
   - Top (Z=0): inset 10mm from outer edges (larger, flush with body)
   - 45° outward slope from bottom to top
   - Rounded corners matching body fillet radius
@@ -229,12 +229,12 @@ The body opens at the front face only, with a 0.5" solid bottom extension below 
 
 - **Purpose**: Recessed area on top to receive foot from stacked safe above
 - **Position**: Origin [9.5, 9.5, 75.7] (top of body, with tolerance)
-- **Bounding Box**: [9.5, 9.5, 75.7] to [219.1, 263.55, 79.2]
+- **Bounding Box**: [9.5, 9.5, 75.7] to [219.1, 263.55, 78.2]
 - **Size**: Matches foot shape plus 0.5mm tolerance on all dimensions
 - **Features**:
-  - Top (Z=79.2): inset 9.5mm from outer edges (10mm - 0.5mm tolerance)
-  - Bottom (Z=75.7): inset 12.5mm from outer edges (13mm - 0.5mm tolerance)
-  - Depth: 3.5mm (3mm + 0.5mm tolerance)
+  - Top (Z=78.2): inset 9.5mm from outer edges (10mm - 0.5mm tolerance)
+  - Bottom (Z=75.7): inset 11.5mm from outer edges (12mm - 0.5mm tolerance)
+  - Depth: 2.5mm (2mm + 0.5mm tolerance)
   - 45° inward slope matching foot angle
   - Rounded corners matching body fillet radius
   - 0.5mm tolerance on all dimensions for easy stacking
@@ -243,9 +243,9 @@ The body opens at the front face only, with a 0.5" solid bottom extension below 
 ### paper_safe (main assembly module)
 
 - **Purpose**: Complete body assembly combining all components
-- **Position**: Origin [0, 0, 0] (main body), foot extends to Z=-3
-- **Bounding Box**: [0, 0, -3] to [228.6, 285.75, 79.2]
-- **Size**: 228.6 x 285.75 x 82.2 mm (including foot)
+- **Position**: Origin [0, 0, 0] (main body), foot extends to Z=-2
+- **Bounding Box**: [0, 0, -2] to [228.6, 285.75, 78.2]
+- **Size**: 228.6 x 285.75 x 80.2 mm (including foot)
 - **Construction**:
   1. outer_shell - inner_cavity - light_trap_trough
   2. + body_hinge

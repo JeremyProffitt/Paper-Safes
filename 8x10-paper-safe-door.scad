@@ -426,7 +426,7 @@ module door() {
     difference() {
         union() {
             door_panel();
-            door_front();
+            //door_front();
             door_ridge();
             door_hinge();
         }

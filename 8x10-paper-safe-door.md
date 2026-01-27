@@ -37,7 +37,7 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
 | door_panel_thickness_mm | 6.35 | Thickness of door panel (0.25 inches) |
 | door_panel_fillet_mm | 3.175 | Corner rounding radius (0.125 inches) |
 | door_panel_width_mm | 228.6 | Same as safe outer width |
-| door_panel_total_height_mm | 79.2 | Full height including extensions |
+| door_panel_total_height_mm | 78.2 | Full height including extensions |
 | **door_front Dimensions** | | |
 | door_front_extension_mm | 5 | Extension in front of door panel |
 | **door_grip_grooves Dimensions** | | |
@@ -92,7 +92,7 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
         +Z (up)
            ^
            |
-      79.2 |  +---+---+
+      78.2 |  +---+---+
            |  |   |   |
            |  | F | D |
            |  | R | O |
@@ -118,12 +118,12 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
         +Z (up)
            ^
            |
-      79.2 +--+--------------------------------------------+--+
+      78.2 +--+--------------------------------------------+--+
            |  |============================================|  |
            |  |                                            |  |
            |  |                                            |  |
            |  |           DOOR PANEL                       |  |
-           |  |         (228.6 x 79.2)                     |  |
+           |  |         (228.6 x 78.2)                     |  |
            |  |                                            |  |
            |  |                                            |  |
       12.7 +--+--------------------------------------------+--+
@@ -145,16 +145,16 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
 
 - **Purpose**: Main door surface that closes the front opening of the safe. Features rounded front corners for aesthetics and handling comfort, with a sharp back edge for flush sealing.
 - **Position**: Origin at [0, 273.05, 0] (front-left-bottom corner at safe front face)
-- **Bounding Box**: [0, 273.05, 0] to [228.6, 279.4, 79.2]
-- **Size**: 228.6mm (W) x 6.35mm (D) x 79.2mm (H)
+- **Bounding Box**: [0, 273.05, 0] to [228.6, 279.4, 78.2]
+- **Size**: 228.6mm (W) x 6.35mm (D) x 78.2mm (H)
 - **Attachment**: Back face seals against front opening of safe body; connects to door_front and door_hinge
 
 ### door_front
 
 - **Purpose**: Front extension that provides additional depth for comfortable gripping. Extends in front of the door panel.
 - **Position**: Origin at [0, 279.4, 0] (front-left-bottom at door panel front face)
-- **Bounding Box**: [0, 279.4, 0] to [228.6, 284.4, 79.2]
-- **Size**: 228.6mm (W) x 5mm (D) x 79.2mm (H)
+- **Bounding Box**: [0, 279.4, 0] to [228.6, 284.4, 78.2]
+- **Size**: 228.6mm (W) x 5mm (D) x 78.2mm (H)
 - **Attachment**: Flush with door_panel front face
 
 ### door_ridge
