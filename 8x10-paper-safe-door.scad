@@ -129,15 +129,17 @@ module door_panel() {
 }
 
 /**
- * Door Ridge - Sealing ridge that fits into body trough
+ * Door Ridge - Sealing ridge that fits into body trough (rounded cross-section)
  *
  * POSITION:
  *   Origin: Positioned to center ridge within trough groove
  *
- * BOUNDING BOX:
- *   Left ridge:  [ridge_x, ridge_y, ridge_z] to [ridge_x + width, ridge_y + depth, ridge_z + height]
- *   Right ridge: mirrored on right side
- *   Top ridge:   spans between left and right at top
+ * GEOMETRY:
+ *   U-shaped ridge with circular cross-section (radius = ridge_width/2)
+ *   - Left vertical: cylinder along Z axis
+ *   - Right vertical: cylinder along Z axis
+ *   - Top horizontal: cylinder along X axis
+ *   - Corners: spheres for smooth transitions
  *
  * ALIGNMENT:
  *   X: Left and right ridges positioned to center in side troughs
@@ -146,30 +148,43 @@ module door_panel() {
  *
  * CONNECTS TO:
  *   - door_panel: protrudes from back face
- *   - Safe body trough: fits into 3-sided trough for sealing
+ *   - Safe body trough: fits into rounded trough for sealing
  */
 module door_ridge() {
     // Position ridge to align with center of trough
     ridge_x = trough_side_center_mm + door_ridge_offset_mm;
     ridge_z = trough_vert_center_mm + door_ridge_offset_mm + bottom_extension_mm;
     // Ridge protrudes from back of door panel
-    ridge_y = outer_depth_mm - door_ridge_depth_mm;
+    ridge_y = outer_depth_mm - door_ridge_depth_mm / 2;
 
     // Ridge dimensions
     ridge_height = outer_height_mm - 2 * (trough_vert_center_mm + door_ridge_offset_mm);
     ridge_total_width = outer_width_mm - 2 * ridge_x;
 
-    // Left vertical wall
-    translate([ridge_x, ridge_y, ridge_z])
-        cube([door_ridge_width_mm, door_ridge_depth_mm, ridge_height]);
+    // Radius for rounded cross-section (semicircular profile)
+    ridge_radius = door_ridge_width_mm / 2;
 
-    // Right vertical wall
-    translate([outer_width_mm - ridge_x - door_ridge_width_mm, ridge_y, ridge_z])
-        cube([door_ridge_width_mm, door_ridge_depth_mm, ridge_height]);
+    // Left vertical section (cylinder oriented along Z)
+    translate([ridge_x + ridge_radius, ridge_y, ridge_z])
+        cylinder(r = ridge_radius, h = ridge_height, $fn = render_resolution);
 
-    // Top horizontal wall
-    translate([ridge_x, ridge_y, ridge_z + ridge_height - door_ridge_width_mm])
-        cube([ridge_total_width, door_ridge_depth_mm, door_ridge_width_mm]);
+    // Right vertical section (cylinder oriented along Z)
+    translate([outer_width_mm - ridge_x - ridge_radius, ridge_y, ridge_z])
+        cylinder(r = ridge_radius, h = ridge_height, $fn = render_resolution);
+
+    // Top horizontal section (cylinder oriented along X)
+    translate([ridge_x + ridge_radius, ridge_y, ridge_z + ridge_height - ridge_radius])
+        rotate([0, 90, 0])
+            cylinder(r = ridge_radius, h = ridge_total_width - door_ridge_width_mm, $fn = render_resolution);
+
+    // Corner spheres for smooth transitions
+    // Top-left corner
+    translate([ridge_x + ridge_radius, ridge_y, ridge_z + ridge_height - ridge_radius])
+        sphere(r = ridge_radius, $fn = render_resolution);
+
+    // Top-right corner
+    translate([outer_width_mm - ridge_x - ridge_radius, ridge_y, ridge_z + ridge_height - ridge_radius])
+        sphere(r = ridge_radius, $fn = render_resolution);
 }
 
 /**

@@ -170,24 +170,27 @@ module inner_cavity() {
 }
 
 /**
- * Light Trap Trough - Groove around opening perimeter for light sealing
+ * Light Trap Trough - Groove around opening perimeter for light sealing (rounded cross-section)
  *
  * POSITION:
  *   Origin: At front face, centered in wall thickness
  *
- * BOUNDING BOX:
- *   Outer ring at front face (Y = outer_depth_mm)
- *   X: ~1.59 to ~227.01 mm
- *   Z: ~14.27 to ~61.93 mm (above bottom extension)
+ * GEOMETRY:
+ *   Rectangular ring with circular cross-section (radius = trough_width/2)
+ *   - Left vertical: cylinder along Z axis
+ *   - Right vertical: cylinder along Z axis
+ *   - Top horizontal: cylinder along X axis
+ *   - Bottom horizontal: cylinder along X axis
+ *   - Corners: spheres for smooth transitions
  *
  * ALIGNMENT:
  *   X: Centered in side walls
- *   Y: Flush with front face, extends inward by trough_depth
+ *   Y: Centered in trough_depth from front face
  *   Z: Centered in vertical walls (above bottom extension)
  *
  * CONNECTS TO:
  *   - outer_shell: Subtracted from front face opening
- *   - Interfaces with door's matching tongue/ridge
+ *   - Interfaces with door's matching rounded ridge
  */
 module light_trap_trough() {
     $fn = render_resolution;
@@ -196,36 +199,58 @@ module light_trap_trough() {
     side_center_offset_mm = (wall_side_mm - trough_width_mm) / 2;
     vert_center_offset_mm = (wall_vert_mm - trough_width_mm) / 2;
 
-    // Corner radius for both inner and outer corners
-    corner_radius_mm = trough_width_mm / 2;
+    // Radius for rounded cross-section (semicircular profile)
+    trough_radius = trough_width_mm / 2;
 
-    // Outer boundary dimensions (in 2D: x = width, y = height)
-    trough_outer_width_mm = outer_width_mm - 2 * side_center_offset_mm;
-    trough_outer_height_mm = outer_height_mm - 2 * vert_center_offset_mm;
+    // Position at front face center (Y), centered in depth for cylinder axis
+    trough_y = outer_depth_mm - trough_depth_mm / 2;
 
-    // Inner boundary dimensions
-    trough_inner_width_mm = trough_outer_width_mm - 2 * trough_width_mm;
-    trough_inner_height_mm = trough_outer_height_mm - 2 * trough_width_mm;
+    // X positions for left and right vertical sections
+    left_x = side_center_offset_mm + trough_radius;
+    right_x = outer_width_mm - side_center_offset_mm - trough_radius;
 
-    extrusion_extra_mm = 1;  // Small extra for clean boolean subtraction
+    // Z positions for bottom and top horizontal sections
+    bottom_z = vert_center_offset_mm + bottom_extension_mm + trough_radius;
+    top_z = outer_height_mm - vert_center_offset_mm + bottom_extension_mm - trough_radius;
 
-    // Create trough as a 2D rounded ring extruded into depth
-    // Position at the front face, raised by bottom_extension
-    translate([side_center_offset_mm, outer_depth_mm, vert_center_offset_mm + bottom_extension_mm])
-        rotate([90, 0, 0])
-            linear_extrude(height = trough_depth_mm + extrusion_extra_mm)
-                difference() {
-                    // Outer rounded rectangle
-                    offset(r = corner_radius_mm)
-                        offset(delta = -corner_radius_mm)
-                            square([trough_outer_width_mm, trough_outer_height_mm]);
+    // Heights and widths for the sections
+    vertical_height = top_z - bottom_z;
+    horizontal_width = right_x - left_x;
 
-                    // Inner rounded rectangle (subtracted)
-                    translate([trough_width_mm, trough_width_mm])
-                        offset(r = corner_radius_mm)
-                            offset(delta = -corner_radius_mm)
-                                square([trough_inner_width_mm, trough_inner_height_mm]);
-                }
+    // Left vertical section (cylinder oriented along Z)
+    translate([left_x, trough_y, bottom_z])
+        cylinder(r = trough_radius, h = vertical_height);
+
+    // Right vertical section (cylinder oriented along Z)
+    translate([right_x, trough_y, bottom_z])
+        cylinder(r = trough_radius, h = vertical_height);
+
+    // Bottom horizontal section (cylinder oriented along X)
+    translate([left_x, trough_y, bottom_z])
+        rotate([0, 90, 0])
+            cylinder(r = trough_radius, h = horizontal_width);
+
+    // Top horizontal section (cylinder oriented along X)
+    translate([left_x, trough_y, top_z])
+        rotate([0, 90, 0])
+            cylinder(r = trough_radius, h = horizontal_width);
+
+    // Corner spheres for smooth transitions
+    // Bottom-left corner
+    translate([left_x, trough_y, bottom_z])
+        sphere(r = trough_radius);
+
+    // Bottom-right corner
+    translate([right_x, trough_y, bottom_z])
+        sphere(r = trough_radius);
+
+    // Top-left corner
+    translate([left_x, trough_y, top_z])
+        sphere(r = trough_radius);
+
+    // Top-right corner
+    translate([right_x, trough_y, top_z])
+        sphere(r = trough_radius);
 }
 
 /**
