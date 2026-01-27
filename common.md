@@ -55,9 +55,10 @@ Note: Use `include` (not `use`) because this file defines variables, not just mo
 | spring_clearance_mm | 2.54 | Space for spring at hinge ends (0.1") |
 | **Stacking** | | |
 | stack_height_mm | 3 | Height of foot and depth of inset |
-| stack_inset_mm | 10 | Inset from outer edges at base |
+| stack_inset_mm | 10 | Inset from outer edges at wider end |
 | stack_slope_degrees | 45 | Slope angle of foot sides |
 | stack_corner_radius_mm | 3.175 | Corner rounding (matches fillet) |
+| stack_tolerance_mm | 0.5 | Tolerance added to inset for fit |
 | **Door Panel** | | |
 | door_panel_thickness_mm | 6.35 | Door panel thickness (0.25") |
 | door_panel_fillet_mm | 3.175 | Door corner rounding (0.125") |

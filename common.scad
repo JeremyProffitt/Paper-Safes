@@ -70,9 +70,10 @@ spring_clearance_mm = 2;                      // 2 mm - Space for spring at hing
 // STACKING DIMENSIONS
 // ===========================================
 stack_height_mm = 3;                          // Height of foot and depth of inset
-stack_inset_mm = 10;                          // Inset from outer edges at base
+stack_inset_mm = 10;                          // Inset from outer edges at wider end
 stack_slope_degrees = 45;                     // Slope angle of foot sides
 stack_corner_radius_mm = fillet_radius_mm;    // Corner rounding (matches body fillet)
+stack_tolerance_mm = 0.5;                     // Tolerance added to inset for fit
 
 // ===========================================
 // DOOR PANEL DIMENSIONS

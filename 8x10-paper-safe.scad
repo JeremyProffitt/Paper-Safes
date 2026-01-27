@@ -388,12 +388,13 @@ module body_spring_holes() {
  *   Origin: [0, 0, -3] (extends below main body)
  *
  * BOUNDING BOX:
- *   Min: [stack_inset_mm, stack_inset_mm, -stack_height_mm]
- *   Max: [outer_width_mm - stack_inset_mm, outer_depth_mm - stack_inset_mm, 0]
+ *   Min: [stack_inset_mm + 3, stack_inset_mm + 3, -stack_height_mm]
+ *   Max: [outer_width_mm - stack_inset_mm - 3, outer_depth_mm - stack_inset_mm - 3, 0]
  *
  * GEOMETRY:
- *   - Base (Z=-3mm): inset 10mm from outer edges
- *   - Top (Z=0): inset 13mm from outer edges (45° slope)
+ *   - Base (Z=-3mm): inset 13mm from outer edges (smaller, narrower end)
+ *   - Top (Z=0): inset 10mm from outer edges (larger, flush with body)
+ *   - 45° outward slope from bottom to top
  *   - Rounded corners matching body fillet
  *
  * CONNECTS TO:
@@ -405,21 +406,22 @@ module stack_foot() {
 
     // Calculate dimensions at base and top
     // At 45°, horizontal inset equals vertical rise
-    base_inset = stack_inset_mm;
-    top_inset = stack_inset_mm + stack_height_mm;  // 13mm at top (Z=0)
+    // Foot tapers outward from bottom to top (smaller at bottom)
+    bottom_inset = stack_inset_mm + stack_height_mm;  // 13mm at bottom (Z=-3, smaller)
+    top_inset = stack_inset_mm;                        // 10mm at top (Z=0, larger)
 
     hull() {
-        // Bottom rounded rectangle (at Z = -stack_height_mm)
-        translate([base_inset + stack_corner_radius_mm, base_inset + stack_corner_radius_mm, -stack_height_mm])
+        // Bottom rounded rectangle (at Z = -stack_height_mm, smaller)
+        translate([bottom_inset + stack_corner_radius_mm, bottom_inset + stack_corner_radius_mm, -stack_height_mm])
             cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
-        translate([outer_width_mm - base_inset - stack_corner_radius_mm, base_inset + stack_corner_radius_mm, -stack_height_mm])
+        translate([outer_width_mm - bottom_inset - stack_corner_radius_mm, bottom_inset + stack_corner_radius_mm, -stack_height_mm])
             cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
-        translate([base_inset + stack_corner_radius_mm, outer_depth_mm - base_inset - stack_corner_radius_mm, -stack_height_mm])
+        translate([bottom_inset + stack_corner_radius_mm, outer_depth_mm - bottom_inset - stack_corner_radius_mm, -stack_height_mm])
             cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
-        translate([outer_width_mm - base_inset - stack_corner_radius_mm, outer_depth_mm - base_inset - stack_corner_radius_mm, -stack_height_mm])
+        translate([outer_width_mm - bottom_inset - stack_corner_radius_mm, outer_depth_mm - bottom_inset - stack_corner_radius_mm, -stack_height_mm])
             cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
 
-        // Top rounded rectangle (at Z = 0, flush with body bottom)
+        // Top rounded rectangle (at Z = 0, flush with body bottom, larger)
         translate([top_inset + stack_corner_radius_mm, top_inset + stack_corner_radius_mm, 0])
             cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
         translate([outer_width_mm - top_inset - stack_corner_radius_mm, top_inset + stack_corner_radius_mm, 0])
@@ -438,14 +440,15 @@ module stack_foot() {
  *   Origin: Top of body, used as subtraction
  *
  * BOUNDING BOX:
- *   Min: [stack_inset_mm, stack_inset_mm, total_height_mm - stack_height_mm]
- *   Max: [outer_width_mm - stack_inset_mm, outer_depth_mm - stack_inset_mm, total_height_mm]
+ *   Min: [stack_inset_mm - tol, stack_inset_mm - tol, total_height_mm - stack_height_mm - tol]
+ *   Max: [outer_width_mm - stack_inset_mm + tol, outer_depth_mm - stack_inset_mm + tol, total_height_mm]
  *
  * GEOMETRY:
- *   - Top (Z=total_height): inset 10mm from outer edges
- *   - Bottom (Z=total_height-3mm): inset 13mm from outer edges (45° slope)
+ *   - Matches foot shape but with stack_tolerance_mm (0.5mm) added to all dimensions
+ *   - Top (Z=total_height): inset 10mm - tolerance from outer edges (larger opening)
+ *   - Bottom: inset 13mm - tolerance from outer edges (larger at bottom too)
+ *   - 45° inward slope matching foot angle
  *   - Rounded corners matching body fillet
- *   - Small clearance added for easy stacking
  *
  * CONNECTS TO:
  *   - outer_shell: subtracted from top
@@ -454,26 +457,21 @@ module stack_foot() {
 module stack_inset() {
     $fn = render_resolution;
 
-    // Add small clearance for easy stacking (0.2mm on each side)
-    clearance = 0.2;
+    // Tolerance added to all dimensions for fit
+    tol = stack_tolerance_mm;
 
     // Calculate dimensions at top and bottom of inset
-    // At 45°, horizontal inset equals vertical rise
-    top_inset = stack_inset_mm - clearance;  // Slightly larger at top
-    bottom_inset = stack_inset_mm + stack_height_mm - clearance;  // Slightly larger at bottom
+    // Inset matches foot shape but larger by tolerance on all sides
+    // Foot: top is at stack_inset_mm (10mm), bottom is at stack_inset_mm + stack_height_mm (13mm)
+    // Inset: subtract tolerance to make opening larger
+    top_inset = stack_inset_mm - tol;                        // 9.5mm at top (larger opening)
+    bottom_inset = stack_inset_mm + stack_height_mm - tol;   // 12.5mm at bottom (larger opening)
 
-    // Top rectangle dimensions (at Z=total_height)
-    top_width = outer_width_mm - 2 * top_inset;
-    top_depth = outer_depth_mm - 2 * top_inset;
-
-    // Bottom rectangle dimensions (at Z=total_height-stack_height)
-    bottom_width = outer_width_mm - 2 * bottom_inset;
-    bottom_depth = outer_depth_mm - 2 * bottom_inset;
-
-    inset_bottom_z = total_height_mm - stack_height_mm;
+    // Inset is deeper by tolerance as well
+    inset_bottom_z = total_height_mm - stack_height_mm - tol;
 
     hull() {
-        // Bottom of inset (smaller, inside)
+        // Bottom of inset (smaller opening, but still larger than foot by tolerance)
         translate([bottom_inset + stack_corner_radius_mm, bottom_inset + stack_corner_radius_mm, inset_bottom_z])
             cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
         translate([outer_width_mm - bottom_inset - stack_corner_radius_mm, bottom_inset + stack_corner_radius_mm, inset_bottom_z])
@@ -483,7 +481,7 @@ module stack_inset() {
         translate([outer_width_mm - bottom_inset - stack_corner_radius_mm, outer_depth_mm - bottom_inset - stack_corner_radius_mm, inset_bottom_z])
             cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
 
-        // Top of inset (larger, at surface)
+        // Top of inset (larger opening at surface)
         translate([top_inset + stack_corner_radius_mm, top_inset + stack_corner_radius_mm, total_height_mm])
             cylinder(r = stack_corner_radius_mm, h = csg_epsilon_mm);
         translate([outer_width_mm - top_inset - stack_corner_radius_mm, top_inset + stack_corner_radius_mm, total_height_mm])

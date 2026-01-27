@@ -48,9 +48,10 @@ The body opens at the front face only, with a 0.5" solid bottom extension below 
 | spring_under_pin_hole_diameter_mm | 2.54 | Hole diameter under pin (0.1") |
 | **stacking** | | |
 | stack_height_mm | 3 | Height of foot and depth of inset |
-| stack_inset_mm | 10 | Inset from outer edges at base |
+| stack_inset_mm | 10 | Inset from outer edges at wider end |
 | stack_slope_degrees | 45 | Slope angle of foot/inset sides |
 | stack_corner_radius_mm | 3.175 | Corner rounding (matches fillet) |
+| stack_tolerance_mm | 0.5 | Tolerance added to inset for fit |
 | **render** | | |
 | render_resolution | 50 | $fn value for smooth curves |
 
@@ -214,26 +215,29 @@ The body opens at the front face only, with a 0.5" solid bottom extension below 
 ### stack_foot
 
 - **Purpose**: Tapered foot on bottom for secure stacking
-- **Position**: Origin [10, 10, -3] (extends below main body)
-- **Bounding Box**: [10, 10, -3] to [218.6, 263.05, 0]
-- **Size**: 208.6 x 253.05 x 3 mm (tapered)
+- **Position**: Origin [13, 13, -3] (extends below main body)
+- **Bounding Box**: [13, 13, -3] to [215.6, 260.05, 0]
+- **Size**: 202.6 x 247.05 x 3 mm at base, expanding to 208.6 x 253.05 at top
 - **Features**:
-  - Base (Z=-3mm): inset 10mm from outer edges
-  - Top (Z=0): inset 13mm from outer edges (45° slope)
+  - Base (Z=-3mm): inset 13mm from outer edges (smaller, narrower end)
+  - Top (Z=0): inset 10mm from outer edges (larger, flush with body)
+  - 45° outward slope from bottom to top
   - Rounded corners matching body fillet radius
 - **Attachment**: Unioned with outer_shell, extends below Z=0
 
 ### stack_inset
 
 - **Purpose**: Recessed area on top to receive foot from stacked safe above
-- **Position**: Origin [10, 10, 76.2] (top of body, inset from edges)
-- **Bounding Box**: [10, 10, 76.2] to [218.6, 263.05, 79.2]
-- **Size**: 208.6 x 253.05 x 3 mm (tapered, subtracted)
+- **Position**: Origin [9.5, 9.5, 75.7] (top of body, with tolerance)
+- **Bounding Box**: [9.5, 9.5, 75.7] to [219.1, 263.55, 79.2]
+- **Size**: Matches foot shape plus 0.5mm tolerance on all dimensions
 - **Features**:
-  - Top (Z=79.2): inset 10mm from outer edges (with 0.2mm clearance)
-  - Bottom (Z=76.2): inset 13mm from outer edges (45° slope)
+  - Top (Z=79.2): inset 9.5mm from outer edges (10mm - 0.5mm tolerance)
+  - Bottom (Z=75.7): inset 12.5mm from outer edges (13mm - 0.5mm tolerance)
+  - Depth: 3.5mm (3mm + 0.5mm tolerance)
+  - 45° inward slope matching foot angle
   - Rounded corners matching body fillet radius
-  - 0.2mm clearance for easy stacking
+  - 0.5mm tolerance on all dimensions for easy stacking
 - **Attachment**: Subtracted from outer_shell at top
 
 ### paper_safe (main assembly module)
