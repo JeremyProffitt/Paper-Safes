@@ -21,11 +21,11 @@ include <common.scad>
  *
  * | Component        | Origin [X,Y,Z]              | Size [W,D,H]                          | Attaches To           |
  * |------------------|-----------------------------|---------------------------------------|-----------------------|
- * | door_panel       | [0, outer_depth, 0]         | [228.6, 6.35, 79.2]                   | door_back, door_hinge |
- * | door_back        | [0, outer_depth-5, 0]       | [228.6, 5, 79.2]                      | door_panel back face  |
- * | door_ridge       | [ridge_x, ridge_y, ridge_z] | [U-shape, 2.54 deep]                  | door_back back face   |
+ * | door_panel       | [0, outer_depth, 0]         | [228.6, 6.35, 79.2]                   | door_front, door_hinge|
+ * | door_front       | [0, outer_depth+6.35, 0]    | [228.6, 5, 79.2]                      | door_panel front face |
+ * | door_ridge       | [ridge_x, ridge_y, ridge_z] | [U-shape, 2.54 deep]                  | door_panel back face  |
  * | door_hinge       | [0, hinge_y, 0]             | [228.6, ~12.7, ~12.7]                 | door_panel bottom     |
- * | door_grip_grooves| (subtracted)                | [3 deep, 5 wide, half height]         | left/right edges      |
+ * | door_grip_grooves| (subtracted)                | [1 deep, 2 wide, half height]         | left/right edges      |
  * | door_spring_holes| (subtracted from door)      | cylindrical holes                     | door body             |
  *
  */
@@ -128,34 +128,39 @@ module door_panel() {
 }
 
 /**
- * Door Back Extension - Additional thickness behind door panel
+ * Door Front Extension - Additional thickness in front of door panel
  *
  * POSITION:
- *   Origin: [0, outer_depth_mm - door_back_extension_mm, 0]
+ *   Origin: [0, outer_depth_mm + door_panel_thickness_mm, 0]
  *
  * BOUNDING BOX:
- *   Min: [0, outer_depth_mm - door_back_extension_mm, 0]
- *   Max: [outer_width_mm, outer_depth_mm, total_height_mm]
+ *   Min: [0, outer_depth_mm + door_panel_thickness_mm, 0]
+ *   Max: [outer_width_mm, outer_depth_mm + door_panel_thickness_mm + door_front_extension_mm, total_height_mm]
  *   Size: [228.6, 5, 79.2] mm
  *
  * GEOMETRY:
- *   - Extends 5mm behind the door panel back face
- *   - Sharp edges on back, sides have fillet on outer corners
+ *   - Extends 5mm in front of the door panel front face
+ *   - Rounded front corners matching door panel fillet
  *
  * CONNECTS TO:
- *   - door_panel: flush with back face
- *   - door_ridge: ridge protrudes from this surface
+ *   - door_panel: flush with front face
  */
-module door_back() {
-    translate([0, outer_depth_mm - door_back_extension_mm, 0])
+module door_front() {
+    translate([0, outer_depth_mm + door_panel_thickness_mm, 0])
         hull() {
-            // Back edge - sharp
+            // Back edge (meets door panel front) - sharp to match
             translate([0, 0, 0])
                 cube([door_panel_width_mm, hull_slice_thickness_mm, door_panel_total_height_mm]);
 
-            // Front edge (meets door panel back) - also sharp to match
-            translate([0, door_back_extension_mm - hull_slice_thickness_mm, 0])
-                cube([door_panel_width_mm, hull_slice_thickness_mm, door_panel_total_height_mm]);
+            // Front corners - rounded with fillet
+            translate([door_panel_fillet_mm, door_front_extension_mm - door_panel_fillet_mm, door_panel_fillet_mm])
+                sphere(r = door_panel_fillet_mm);
+            translate([door_panel_width_mm - door_panel_fillet_mm, door_front_extension_mm - door_panel_fillet_mm, door_panel_fillet_mm])
+                sphere(r = door_panel_fillet_mm);
+            translate([door_panel_fillet_mm, door_front_extension_mm - door_panel_fillet_mm, door_panel_total_height_mm - door_panel_fillet_mm])
+                sphere(r = door_panel_fillet_mm);
+            translate([door_panel_width_mm - door_panel_fillet_mm, door_front_extension_mm - door_panel_fillet_mm, door_panel_total_height_mm - door_panel_fillet_mm])
+                sphere(r = door_panel_fillet_mm);
         }
 }
 
@@ -167,47 +172,49 @@ module door_back() {
  *   Right groove: X = outer_width_mm - door_groove_depth_mm to outer_width_mm
  *
  * GEOMETRY:
- *   - 3mm deep into door from each side edge
- *   - 5mm wide
+ *   - 1mm deep into door from each side edge
+ *   - 2mm wide
  *   - Extends from top down to halfway
- *   - Rounded bottom (semicircle)
+ *   - Rounded on all edges (semicircular cross-section)
  *
  * CONNECTS TO:
- *   - door_panel and door_back: subtracted to create grip areas
+ *   - door_panel and door_front: subtracted to create grip areas
  */
 module door_grip_grooves() {
     groove_start_z = door_panel_total_height_mm;  // Start at top
     groove_end_z = door_panel_total_height_mm * door_groove_height_ratio;  // End halfway down
     groove_length = groove_start_z - groove_end_z;
-    groove_radius = door_groove_width_mm / 2;
+    groove_radius = door_groove_width_mm / 2;  // 1mm radius for 2mm wide groove
 
-    // Left groove
-    translate([0, outer_depth_mm - door_back_extension_mm + door_back_extension_mm / 2, groove_end_z])
-        rotate([0, 0, 0])
-            hull() {
-                // Bottom rounded end
-                translate([door_groove_depth_mm / 2, 0, groove_radius])
-                    rotate([90, 0, 0])
-                        cylinder(r = groove_radius, h = door_back_extension_mm + door_panel_thickness_mm + 2 * csg_epsilon_mm, center = true);
-                // Top (extends past top of door for clean cut)
-                translate([door_groove_depth_mm / 2, 0, groove_length + csg_epsilon_mm])
-                    rotate([90, 0, 0])
-                        cylinder(r = groove_radius, h = door_back_extension_mm + door_panel_thickness_mm + 2 * csg_epsilon_mm, center = true);
-            }
+    // Total door depth including front extension
+    total_door_depth = door_panel_thickness_mm + door_front_extension_mm;
+    door_center_y = outer_depth_mm + total_door_depth / 2;
 
-    // Right groove
-    translate([outer_width_mm, outer_depth_mm - door_back_extension_mm + door_back_extension_mm / 2, groove_end_z])
-        rotate([0, 0, 0])
-            hull() {
-                // Bottom rounded end
-                translate([-door_groove_depth_mm / 2, 0, groove_radius])
-                    rotate([90, 0, 0])
-                        cylinder(r = groove_radius, h = door_back_extension_mm + door_panel_thickness_mm + 2 * csg_epsilon_mm, center = true);
-                // Top (extends past top of door for clean cut)
-                translate([-door_groove_depth_mm / 2, 0, groove_length + csg_epsilon_mm])
-                    rotate([90, 0, 0])
-                        cylinder(r = groove_radius, h = door_back_extension_mm + door_panel_thickness_mm + 2 * csg_epsilon_mm, center = true);
-            }
+    // Left groove - semicircular cross-section, rounded at bottom
+    translate([0, door_center_y, groove_end_z])
+        hull() {
+            // Bottom rounded end (sphere for fully rounded terminus)
+            translate([door_groove_depth_mm / 2, 0, groove_radius])
+                rotate([90, 0, 0])
+                    cylinder(r = groove_radius, h = total_door_depth + 2 * csg_epsilon_mm, center = true);
+            // Top (extends past top of door for clean cut)
+            translate([door_groove_depth_mm / 2, 0, groove_length + groove_radius + csg_epsilon_mm])
+                rotate([90, 0, 0])
+                    cylinder(r = groove_radius, h = total_door_depth + 2 * csg_epsilon_mm, center = true);
+        }
+
+    // Right groove - semicircular cross-section, rounded at bottom
+    translate([outer_width_mm, door_center_y, groove_end_z])
+        hull() {
+            // Bottom rounded end
+            translate([-door_groove_depth_mm / 2, 0, groove_radius])
+                rotate([90, 0, 0])
+                    cylinder(r = groove_radius, h = total_door_depth + 2 * csg_epsilon_mm, center = true);
+            // Top (extends past top of door for clean cut)
+            translate([-door_groove_depth_mm / 2, 0, groove_length + groove_radius + csg_epsilon_mm])
+                rotate([90, 0, 0])
+                    cylinder(r = groove_radius, h = total_door_depth + 2 * csg_epsilon_mm, center = true);
+        }
 }
 
 /**
@@ -223,19 +230,19 @@ module door_grip_grooves() {
  *
  * ALIGNMENT:
  *   X: Left and right ridges positioned to center in side troughs
- *   Y: Protrudes from back of door_back extension
+ *   Y: Protrudes from back of door panel
  *   Z: Bottom at vert_center + ridge_offset + bottom_extension
  *
  * CONNECTS TO:
- *   - door_back: protrudes from back face of extension
+ *   - door_panel: protrudes from back face
  *   - Safe body trough: fits into 3-sided trough for sealing
  */
 module door_ridge() {
     // Position ridge to align with center of trough
     ridge_x = trough_side_center_mm + door_ridge_offset_mm;
     ridge_z = trough_vert_center_mm + door_ridge_offset_mm + bottom_extension_mm;
-    // Ridge protrudes from back of door_back extension
-    ridge_y = outer_depth_mm - door_back_extension_mm - door_ridge_depth_mm;
+    // Ridge protrudes from back of door panel
+    ridge_y = outer_depth_mm - door_ridge_depth_mm;
 
     // Ridge dimensions
     ridge_height = outer_height_mm - 2 * (trough_vert_center_mm + door_ridge_offset_mm);
@@ -401,15 +408,15 @@ module door_spring_holes() {
  * Complete Door - Full door assembly with all components
  *
  * POSITION:
- *   Origin: [0, outer_length, 0] (front-left-bottom at safe front face)
+ *   Origin: [0, outer_depth, 0] (front-left-bottom at safe front face)
  *
  * BOUNDING BOX:
- *   Min: [0, outer_length - back_extension - knuckle_radius, 0]
- *   Max: [outer_width, outer_length + thickness, total_height]
+ *   Min: [0, outer_depth - knuckle_radius, 0]
+ *   Max: [outer_width, outer_depth + thickness + front_extension, total_height]
  *
  * ALIGNMENT:
  *   X: Spans full width of safe
- *   Y: Back extends 5mm behind safe front, panel extends forward, hinge backward
+ *   Y: Front extends 5mm beyond door panel, hinge extends backward from panel back
  *   Z: From ground (Z=0) to top of opening
  *
  * CONNECTS TO:
@@ -419,7 +426,7 @@ module door() {
     difference() {
         union() {
             door_panel();
-            door_back();
+            door_front();
             door_ridge();
             door_hinge();
         }
@@ -461,7 +468,7 @@ module assembly_colored() {
     difference() {
         union() {
             color("SteelBlue")    door_panel();
-            color("SlateGray")    door_back();
+            color("SlateGray")    door_front();
             color("DarkOrange")   door_ridge();
             color("ForestGreen")  door_hinge();
         }
@@ -476,7 +483,7 @@ module assembly_colored() {
  */
 module assembly_exploded(separation = exploded_separation_mm) {
     translate([0, 0, 0])              door_panel();
-    translate([0, -separation/2, 0])  door_back();
+    translate([0, separation/2, 0])   door_front();
     translate([0, -separation, 0])    door_ridge();
     translate([0, 0, -separation])    door_hinge();
 }
@@ -494,11 +501,11 @@ module assembly_exploded(separation = exploded_separation_mm) {
 module assembly() {
     // Calculate door bounding box
     // X: 0 to outer_width_mm
-    // Y: outer_depth_mm - door_back_extension_mm - hinge_knuckle_radius_mm to outer_depth_mm + door_panel_thickness_mm
+    // Y: outer_depth_mm - hinge_knuckle_radius_mm to outer_depth_mm + door_panel_thickness_mm + door_front_extension_mm
     // Z: 0 to door_panel_total_height_mm
 
-    door_min_y = outer_depth_mm - door_back_extension_mm - hinge_knuckle_radius_mm;
-    door_max_y = outer_depth_mm + door_panel_thickness_mm;
+    door_min_y = outer_depth_mm - hinge_knuckle_radius_mm;
+    door_max_y = outer_depth_mm + door_panel_thickness_mm + door_front_extension_mm;
     door_depth = door_max_y - door_min_y;
 
     // Center offsets (X and Y centered, Z base at 0)

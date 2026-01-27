@@ -62,10 +62,10 @@ Note: Use `include` (not `use`) because this file defines variables, not just mo
 | **Door Panel** | | |
 | door_panel_thickness_mm | 6.35 | Door panel thickness (0.25") |
 | door_panel_fillet_mm | 3.175 | Door corner rounding (0.125") |
-| door_back_extension_mm | 5 | Extension behind door panel |
+| door_front_extension_mm | 5 | Extension in front of door panel |
 | **Door Grip Grooves** | | |
-| door_groove_depth_mm | 3 | Depth of grip grooves |
-| door_groove_width_mm | 5 | Width of grip grooves |
+| door_groove_depth_mm | 1 | Depth of grip grooves |
+| door_groove_width_mm | 2 | Width of grip grooves |
 | door_groove_height_ratio | 0.5 | Grooves extend from top to halfway |
 | **Door Ridge** | | |
 | door_ridge_width_mm | 2.54 | Sealing ridge width (0.1") |
@@ -128,4 +128,5 @@ Note: Use `include` (not `use`) because this file defines variables, not just mo
 
 | Date | Change |
 |------|--------|
+| 2026-01-27 | Changed door_back_extension_mm to door_front_extension_mm, updated door groove dimensions (1mm deep, 2mm wide) |
 | 2026-01-26 | Initial creation - extracted from 8x10-paper-safe.scad and 8x10-paper-safe-door.scad |

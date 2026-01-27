@@ -4,11 +4,11 @@
 
 This is a hinged door designed to fit the 8x10-paper-safe.scad body. The door swings open at the front of the safe, hinged at the bottom using a barrel hinge mechanism. The design includes a sealing ridge that fits into a trough on the safe body for improved closure, and holes for torsion springs to provide automatic closing action.
 
-The door is designed with filleted front edges for aesthetics and comfortable handling. A 5mm back extension provides additional depth, and finger grip grooves on the left and right edges make the door easy to open.
+The door is designed with filleted front edges for aesthetics and comfortable handling. A 5mm front extension provides additional depth for gripping, and finger grip grooves on the left and right edges make the door easy to open.
 
 **Key Features:**
-- 5mm back extension behind the door panel
-- Finger grip grooves on left/right edges (3mm deep, 5mm wide, top to halfway)
+- 5mm front extension in front of the door panel
+- Finger grip grooves on left/right edges (1mm deep, 2mm wide, top to halfway, rounded on all edges)
 - U-shaped sealing ridge on the back face
 - Barrel hinge at the bottom for smooth operation
 
@@ -38,11 +38,11 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
 | door_panel_fillet_mm | 3.175 | Corner rounding radius (0.125 inches) |
 | door_panel_width_mm | 228.6 | Same as safe outer width |
 | door_panel_total_height_mm | 79.2 | Full height including extensions |
-| **door_back Dimensions** | | |
-| door_back_extension_mm | 5 | Extension behind door panel |
+| **door_front Dimensions** | | |
+| door_front_extension_mm | 5 | Extension in front of door panel |
 | **door_grip_grooves Dimensions** | | |
-| door_groove_depth_mm | 3 | Depth of grip grooves into door edge |
-| door_groove_width_mm | 5 | Width of grip grooves |
+| door_groove_depth_mm | 1 | Depth of grip grooves into door edge |
+| door_groove_width_mm | 2 | Width of grip grooves |
 | door_groove_height_ratio | 0.5 | Grooves extend from top to halfway down |
 | **door_ridge Dimensions** | | |
 | door_ridge_width_mm | 2.54 | Width of sealing ridge (0.1 inches) |
@@ -92,22 +92,24 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
         +Z (up)
            ^
            |
-      76.2 |  +-------+
-           |  |       |
-           |  | DOOR  |
-           |  | PANEL |
-           |  |       |
-           |  |       |
-      12.7 |  |       |  <- bottom_extension below body opening
-         0 +--O=======+-------> +Y (back)
-              |       |
-             HINGE   RIDGE
+      79.2 |  +---+---+
+           |  |   |   |
+           |  | F | D |
+           |  | R | O |
+           |  | O | O |
+           |  | N | R |
+           |  | T |   |
+      12.7 |  |   |   |  <- bottom_extension below body opening
+         0 +--O===+===+-------> +Y (back)
+              |   |   |
+             HINGE PANEL RIDGE
            (12.7 dia)
 
   Legend:
   O = Hinge barrel (rotates around X axis)
-  = = Door panel (6.35mm thick)
-  | = Ridge protrusion (2.54mm deep)
+  FRONT = Front extension (5mm)
+  DOOR/PANEL = Door panel (6.35mm thick)
+  RIDGE = Ridge protrusion (2.54mm deep)
 ```
 
 ### Front View (looking from front, -Y)
@@ -116,12 +118,12 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
         +Z (up)
            ^
            |
-      76.2 +--+--------------------------------------------+--+
+      79.2 +--+--------------------------------------------+--+
            |  |============================================|  |
            |  |                                            |  |
            |  |                                            |  |
            |  |           DOOR PANEL                       |  |
-           |  |         (228.6 x 76.2)                     |  |
+           |  |         (228.6 x 79.2)                     |  |
            |  |                                            |  |
            |  |                                            |  |
       12.7 +--+--------------------------------------------+--+
@@ -132,9 +134,9 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
   Legend:
   [K] = Body hinge knuckle (indices 0, 2, 4 - on safe body)
   [=] = Door hinge knuckle (indices 1, 3 - on door)
-  Gaps between knuckles = 1.27mm
-  |  | = Ridge (left and right vertical portions)
-  === = Ridge (top horizontal portion)
+  Gaps between knuckles = 0.2mm
+  |  | = Grip grooves (1mm deep, 2mm wide, left and right edges)
+  === = Ridge (top horizontal portion, on back face)
 ```
 
 ## Components
@@ -143,9 +145,17 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
 
 - **Purpose**: Main door surface that closes the front opening of the safe. Features rounded front corners for aesthetics and handling comfort, with a sharp back edge for flush sealing.
 - **Position**: Origin at [0, 273.05, 0] (front-left-bottom corner at safe front face)
-- **Bounding Box**: [0, 273.05, 0] to [228.6, 279.4, 76.2]
-- **Size**: 228.6mm (W) x 6.35mm (D) x 76.2mm (H)
-- **Attachment**: Back face seals against front opening of safe body; connects to door_ridge and door_hinge
+- **Bounding Box**: [0, 273.05, 0] to [228.6, 279.4, 79.2]
+- **Size**: 228.6mm (W) x 6.35mm (D) x 79.2mm (H)
+- **Attachment**: Back face seals against front opening of safe body; connects to door_front and door_hinge
+
+### door_front
+
+- **Purpose**: Front extension that provides additional depth for comfortable gripping. Extends in front of the door panel.
+- **Position**: Origin at [0, 279.4, 0] (front-left-bottom at door panel front face)
+- **Bounding Box**: [0, 279.4, 0] to [228.6, 284.4, 79.2]
+- **Size**: 228.6mm (W) x 5mm (D) x 79.2mm (H)
+- **Attachment**: Flush with door_panel front face
 
 ### door_ridge
 
@@ -222,4 +232,5 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
 
 | Date | Change |
 |------|--------|
+| 2026-01-27 | Changed from back extension to front extension (5mm), updated grip grooves to 1mm deep x 2mm wide |
 | 2026-01-26 | Initial documentation created |
