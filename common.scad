@@ -42,12 +42,13 @@ wall_thickness_mm = 0.25 * inch_to_mm;                   // 6.35 mm - Common wal
 fillet_radius_mm = 0.125 * inch_to_mm;        // 3.175 mm - Edge rounding radius
 
 // --- Light Trap Trough Dimensions ---
-trough_depth_mm = 0.25 * inch_to_mm;          // 6.35 mm - Groove depth
+trough_depth_mm = 3;                          // 3 mm - Groove depth
 trough_width_mm = 2;                          // 2 mm - Groove width
+trough_inset_mm = 1;                          // 1 mm - Inset from outer edge
 
 // Trough center positions within wall
-trough_side_center_mm = (wall_side_mm - trough_width_mm) / 2;
-trough_vert_center_mm = (wall_vert_mm - trough_width_mm) / 2;
+trough_side_center_mm = trough_inset_mm;
+trough_vert_center_mm = trough_inset_mm;
 
 // ===========================================
 // HINGE DIMENSIONS
