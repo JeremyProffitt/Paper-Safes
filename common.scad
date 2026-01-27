@@ -43,7 +43,7 @@ fillet_radius_mm = 0.125 * inch_to_mm;        // 3.175 mm - Edge rounding radius
 
 // --- Light Trap Trough Dimensions ---
 trough_depth_mm = 0.25 * inch_to_mm;          // 6.35 mm - Groove depth
-trough_width_mm = 0.125 * inch_to_mm;         // 3.175 mm - Groove width
+trough_width_mm = 2;                          // 2 mm - Groove width
 
 // Trough center positions within wall
 trough_side_center_mm = (wall_side_mm - trough_width_mm) / 2;
@@ -83,7 +83,7 @@ door_panel_fillet_mm = 0.125 * inch_to_mm;    // 3.175 mm - Corner rounding radi
 door_front_extension_mm = 5;                   // 5 mm - Extension in front of door panel
 
 // --- Door Ridge (sealing ridge on back of door) ---
-door_ridge_width_mm = 0.1 * inch_to_mm;       // 2.54 mm - Width of sealing ridge
+door_ridge_width_mm = 1.5;                    // 1.5 mm - Width of sealing ridge
 door_ridge_depth_mm = 0.1 * inch_to_mm;       // 2.54 mm - Depth of ridge into trough
 door_ridge_offset_mm = (trough_width_mm - door_ridge_width_mm) / 2;  // Center ridge in trough
 
