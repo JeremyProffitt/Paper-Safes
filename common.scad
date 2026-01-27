@@ -42,7 +42,7 @@ wall_thickness_mm = 0.25 * inch_to_mm;                   // 6.35 mm - Common wal
 fillet_radius_mm = 0.125 * inch_to_mm;        // 3.175 mm - Edge rounding radius
 
 // --- Light Trap Trough Dimensions ---
-trough_depth_mm = 0.125 * inch_to_mm;         // 3.175 mm - Groove depth
+trough_depth_mm = 0.25 * inch_to_mm;          // 6.35 mm - Groove depth
 trough_width_mm = 0.125 * inch_to_mm;         // 3.175 mm - Groove width
 
 // Trough center positions within wall
