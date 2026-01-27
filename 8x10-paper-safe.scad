@@ -170,16 +170,16 @@ module inner_cavity() {
 }
 
 /**
- * Light Trap Trough - Groove around opening perimeter for light sealing
+ * Light Trap Trough - Continuous moat around opening for light sealing
  *
  * POSITION:
  *   Origin: At front face, centered in wall thickness
  *
  * GEOMETRY:
- *   Rectangular ring with semicircular cross-section:
+ *   Single continuous moat (rounded rectangle ring):
  *   - Front edge: flat/square at front face
- *   - Back edge: rounded (semicircular)
- *   - Corners: rounded quarter-spheres where sections meet
+ *   - Back edge: rounded into the body
+ *   - Corners: smoothly rounded as part of the continuous shape
  *
  * ALIGNMENT:
  *   X: Centered in side walls
@@ -197,94 +197,46 @@ module light_trap_trough() {
     side_center_offset_mm = (wall_side_mm - trough_width_mm) / 2;
     vert_center_offset_mm = (wall_vert_mm - trough_width_mm) / 2;
 
-    // Radius for rounded back (semicircular profile)
+    // Radius for rounded back and corners
     trough_radius = trough_width_mm / 2;
 
-    // Y positions: front face and back (rounded)
-    front_y = outer_depth_mm + csg_epsilon_mm;  // Slightly past front for clean cut
-    back_y = outer_depth_mm - trough_depth_mm + trough_radius;
+    // Moat dimensions (2D ring in XZ plane)
+    moat_outer_width = outer_width_mm - 2 * side_center_offset_mm;
+    moat_outer_height = outer_height_mm - 2 * vert_center_offset_mm;
+    moat_inner_width = moat_outer_width - 2 * trough_width_mm;
+    moat_inner_height = moat_outer_height - 2 * trough_width_mm;
 
-    // X positions for left and right vertical sections
-    left_x = side_center_offset_mm + trough_radius;
-    right_x = outer_width_mm - side_center_offset_mm - trough_radius;
-
-    // Z positions for bottom and top horizontal sections
-    bottom_z = vert_center_offset_mm + bottom_extension_mm + trough_radius;
-    top_z = outer_height_mm - vert_center_offset_mm + bottom_extension_mm - trough_radius;
-
-    // Heights and widths for the sections
-    vertical_height = top_z - bottom_z;
-    horizontal_width = right_x - left_x;
-
-    // Helper module for trough section with flat front, rounded back
-    module trough_section(length, orientation) {
-        hull() {
-            // Front edge - flat rectangle
-            if (orientation == "vertical") {
-                translate([0, front_y, 0])
-                    cube([trough_width_mm, csg_epsilon_mm, length], center = false);
-                translate([-trough_radius, front_y, 0])
-                    cube([trough_width_mm, csg_epsilon_mm, length], center = false);
-            } else {
-                translate([0, front_y, -trough_radius])
-                    cube([length, csg_epsilon_mm, trough_width_mm], center = false);
-            }
-            // Back edge - cylinder (rounded)
-            if (orientation == "vertical") {
-                translate([0, back_y, 0])
-                    cylinder(r = trough_radius, h = length);
-            } else {
-                translate([0, back_y, 0])
-                    rotate([0, 90, 0])
-                        cylinder(r = trough_radius, h = length);
-            }
+    // 2D moat profile (rounded rectangle ring)
+    module moat_2d() {
+        difference() {
+            // Outer rounded rectangle
+            offset(r = trough_radius)
+                offset(delta = -trough_radius)
+                    square([moat_outer_width, moat_outer_height]);
+            // Inner rounded rectangle
+            translate([trough_width_mm, trough_width_mm])
+                offset(r = trough_radius)
+                    offset(delta = -trough_radius)
+                        square([moat_inner_width, moat_inner_height]);
         }
     }
 
-    // Helper module for rounded corner (quarter sphere with flat front)
-    module trough_corner() {
-        hull() {
-            // Front edge - flat square
-            translate([-trough_radius, front_y, -trough_radius])
-                cube([trough_width_mm, csg_epsilon_mm, trough_width_mm]);
-            // Back edge - sphere (rounded)
-            translate([0, back_y, 0])
-                sphere(r = trough_radius);
-        }
-    }
-
-    // Left vertical section
-    translate([left_x, 0, bottom_z])
-        trough_section(vertical_height, "vertical");
-
-    // Right vertical section
-    translate([right_x, 0, bottom_z])
-        trough_section(vertical_height, "vertical");
-
-    // Bottom horizontal section
-    translate([left_x, 0, bottom_z])
-        trough_section(horizontal_width, "horizontal");
-
-    // Top horizontal section
-    translate([left_x, 0, top_z])
-        trough_section(horizontal_width, "horizontal");
-
-    // Rounded corners where sections meet
-    // Bottom-left corner
-    translate([left_x, 0, bottom_z])
-        trough_corner();
-
-    // Bottom-right corner
-    translate([right_x, 0, bottom_z])
-        trough_corner();
-
-    // Top-left corner
-    translate([left_x, 0, top_z])
-        trough_corner();
-
-    // Top-right corner
-    translate([right_x, 0, top_z])
-        trough_corner();
+    // Position at front face, raised by bottom_extension
+    translate([side_center_offset_mm, outer_depth_mm, vert_center_offset_mm + bottom_extension_mm])
+        rotate([90, 0, 0])
+            hull() {
+                // Front edge - thin extrusion (flat)
+                linear_extrude(height = csg_epsilon_mm)
+                    moat_2d();
+                // Back edge - offset inward and rounded with minkowski
+                translate([0, 0, trough_depth_mm])
+                    minkowski() {
+                        linear_extrude(height = csg_epsilon_mm)
+                            offset(delta = -trough_radius)
+                                moat_2d();
+                        sphere(r = trough_radius);
+                    }
+            }
 }
 
 /**
