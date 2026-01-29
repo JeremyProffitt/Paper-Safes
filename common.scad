@@ -83,10 +83,15 @@ door_panel_thickness_mm = 0.25 * inch_to_mm;  // 6.35 mm - Thickness of door pan
 door_panel_fillet_mm = 0.125 * inch_to_mm;    // 3.175 mm - Corner rounding radius
 door_front_extension_mm = 5;                   // 5 mm - Extension in front of door panel
 
-// --- Door Ridge (sealing ridge on back of door) ---
-door_ridge_width_mm = 1.5;                    // 1.5 mm - Width of sealing ridge
-door_ridge_depth_mm = 0.1 * inch_to_mm;       // 2.54 mm - Depth of ridge into trough
-door_ridge_offset_mm = (trough_width_mm - door_ridge_width_mm) / 2;  // Center ridge in trough
+// --- Door Light Seal (raised ridge matching trough shape) ---
+door_seal_clearance_mm = 0.1;                 // 0.1 mm - Clearance from trough walls
+door_seal_width_mm = trough_width_mm - 0.2;   // 2.8 mm - Width of seal (trough width minus 0.2mm)
+door_seal_inset_mm = trough_inset_mm + door_seal_clearance_mm;  // 2.1 mm - Inset from outer edge
+door_seal_height_mm = trough_depth_mm;        // 1 mm - Height of seal (matches trough depth)
+
+// --- Door Side Indents (curved finger grips) ---
+door_indent_depth_mm = 1;                     // 1 mm - How deep the indent goes into the side
+door_indent_curve_radius_mm = 20;             // 20 mm - Radius of curvature (larger = gentler curve)
 
 // ===========================================
 // CSG AND DEBUG CONSTANTS
@@ -101,4 +106,7 @@ exploded_separation_mm = 30;                  // Default separation for exploded
 // ===========================================
 // RENDER RESOLUTION
 // ===========================================
-render_resolution = 50;                        // $fn value for smooth curves
+high_quality = false;                          // Set to true for STL export (smoother curves)
+preview_resolution = 50;                       // $fn for fast preview
+export_resolution = 150;                       // $fn for STL export
+render_resolution = high_quality ? export_resolution : preview_resolution;

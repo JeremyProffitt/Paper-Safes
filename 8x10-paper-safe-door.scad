@@ -21,9 +21,10 @@ include <common.scad>
  *
  * | Component        | Origin [X,Y,Z]              | Size [W,D,H]                          | Attaches To           |
  * |------------------|-----------------------------|---------------------------------------|-----------------------|
- * | door_panel       | [0, outer_depth, 0]         | [228.6, 11.35, 78.2]                  | door_ridge, door_hinge|
- * | door_ridge       | [ridge_x, ridge_y, ridge_z] | [U-shape, 2.54 deep]                  | door_panel back face  |
+ * | door_panel       | [0, outer_depth, 0]         | [228.6, 11.35, 78.2]                  | door_light_seal, door_hinge|
+ * | door_light_seal  | [2.1, outer_depth-1, 2.1]   | [ring, 2.8 wide, 1 deep]              | door_panel back face  |
  * | door_hinge       | [0, hinge_y, 0]             | [228.6, ~12.7, ~12.7]                 | door_panel bottom     |
+ * | door_side_indents| sides at X=0, X=228.6       | curved, 1mm deep, half to top         | door_panel sides      |
  * | door_spring_holes| (subtracted from door)      | cylindrical holes                     | door body             |
  *
  */
@@ -129,62 +130,65 @@ module door_panel() {
 }
 
 /**
- * Door Ridge - Sealing ridge that fits into body trough (rounded cross-section)
+ * Door Light Seal - Raised ridge matching trough shape for light sealing
  *
  * POSITION:
- *   Origin: Positioned to center ridge within trough groove
+ *   Origin: At back of door panel, inset from outer edges
  *
  * GEOMETRY:
- *   U-shaped ridge with circular cross-section (radius = ridge_width/2)
- *   - Left vertical: cylinder along Z axis
- *   - Right vertical: cylinder along Z axis
- *   - Top horizontal: cylinder along X axis
- *   - Corners: spheres for smooth transitions
+ *   Positive version of the paper safe's light trap trough:
+ *   - Rounded rectangle ring matching trough shape
+ *   - 0.1mm clearance from trough walls on all sides
+ *   - Width: trough_width - 0.2mm (2.8mm)
+ *   - Height: matches trough depth (1mm)
  *
  * ALIGNMENT:
- *   X: Left and right ridges positioned to center in side troughs
- *   Y: Protrudes from back of door panel
- *   Z: Bottom at vert_center + ridge_offset + bottom_extension
+ *   X: Inset from outer edge by door_seal_inset_mm (2.1mm)
+ *   Y: Protrudes from back of door panel into trough
+ *   Z: Inset from top/bottom by door_seal_inset_mm (above bottom extension)
  *
  * CONNECTS TO:
  *   - door_panel: protrudes from back face
- *   - Safe body trough: fits into rounded trough for sealing
+ *   - Safe body trough: fits into trough channel for sealing
  */
-module door_ridge() {
-    // Position ridge to align with center of trough
-    ridge_x = trough_side_center_mm + door_ridge_offset_mm;
-    ridge_z = trough_vert_center_mm + door_ridge_offset_mm + bottom_extension_mm;
-    // Ridge protrudes from back of door panel
-    ridge_y = outer_depth_mm - door_ridge_depth_mm / 2;
+module door_light_seal() {
+    $fn = render_resolution;
 
-    // Ridge dimensions
-    ridge_height = outer_height_mm - 2 * (trough_vert_center_mm + door_ridge_offset_mm);
-    ridge_total_width = outer_width_mm - 2 * ridge_x;
+    // Radius for rounded corners (half of seal width)
+    seal_radius = door_seal_width_mm / 2;
 
-    // Radius for rounded cross-section (semicircular profile)
-    ridge_radius = door_ridge_width_mm / 2;
+    // Seal outer boundary dimensions (in XZ plane)
+    seal_outer_width = outer_width_mm - 2 * door_seal_inset_mm;
+    seal_outer_height = outer_height_mm - 2 * door_seal_inset_mm;
 
-    // Left vertical section (cylinder oriented along Z)
-    translate([ridge_x + ridge_radius, ridge_y, ridge_z])
-        cylinder(r = ridge_radius, h = ridge_height, $fn = render_resolution);
+    // Seal inner boundary (opening inside the seal ring)
+    seal_inner_width = seal_outer_width - 2 * door_seal_width_mm;
+    seal_inner_height = seal_outer_height - 2 * door_seal_width_mm;
 
-    // Right vertical section (cylinder oriented along Z)
-    translate([outer_width_mm - ridge_x - ridge_radius, ridge_y, ridge_z])
-        cylinder(r = ridge_radius, h = ridge_height, $fn = render_resolution);
+    // 2D seal profile - outer boundary (rounded corners)
+    module seal_outer_2d() {
+        offset(r = seal_radius)
+            offset(delta = -seal_radius)
+                square([seal_outer_width, seal_outer_height]);
+    }
 
-    // Top horizontal section (cylinder oriented along X)
-    translate([ridge_x + ridge_radius, ridge_y, ridge_z + ridge_height - ridge_radius])
-        rotate([0, 90, 0])
-            cylinder(r = ridge_radius, h = ridge_total_width - door_ridge_width_mm, $fn = render_resolution);
+    // 2D seal profile - inner boundary (rounded corners)
+    module seal_inner_2d() {
+        offset(r = seal_radius)
+            offset(delta = -seal_radius)
+                square([seal_inner_width, seal_inner_height]);
+    }
 
-    // Corner spheres for smooth transitions
-    // Top-left corner
-    translate([ridge_x + ridge_radius, ridge_y, ridge_z + ridge_height - ridge_radius])
-        sphere(r = ridge_radius, $fn = render_resolution);
-
-    // Top-right corner
-    translate([outer_width_mm - ridge_x - ridge_radius, ridge_y, ridge_z + ridge_height - ridge_radius])
-        sphere(r = ridge_radius, $fn = render_resolution);
+    // Position at back of door panel, raised by bottom_extension
+    // Extrude in -Y direction (into the safe body trough)
+    translate([door_seal_inset_mm, outer_depth_mm, door_seal_inset_mm + bottom_extension_mm])
+        rotate([90, 0, 0])
+            linear_extrude(height = door_seal_height_mm)
+                difference() {
+                    seal_outer_2d();
+                    translate([door_seal_width_mm, door_seal_width_mm, 0])
+                        seal_inner_2d();
+                }
 }
 
 /**
@@ -331,6 +335,64 @@ module door_spring_holes() {
 }
 
 /**
+ * Door Side Indents - Curved finger grip indents on sides of door
+ *
+ * POSITION:
+ *   Left side: X = 0, Right side: X = outer_width_mm
+ *
+ * GEOMETRY:
+ *   Curved scallop-shaped indents created by hulling spheres:
+ *   - Starts at halfway up the door (Z = total_height_mm / 2)
+ *   - Extends to top of door (Z = total_height_mm)
+ *   - 1mm deep into the side surfaces
+ *   - Smooth curved profile with rounded transitions
+ *
+ * ALIGNMENT:
+ *   X: At left and right edges of door
+ *   Y: Spans full depth of door panel
+ *   Z: From halfway up to top
+ *
+ * CONNECTS TO:
+ *   - door_panel: subtracted from sides
+ */
+module door_side_indents() {
+    $fn = render_resolution;
+
+    // Total door thickness
+    total_thickness = door_panel_thickness_mm + door_front_extension_mm;
+
+    // Indent starts halfway up
+    indent_start_z = total_height_mm / 2;
+
+    // Y center of door panel
+    door_y_center = outer_depth_mm + total_thickness / 2;
+
+    // For a curved indent 1mm deep, position large-radius spheres
+    // so they just cut 1mm into the side surface
+    sphere_x_offset = door_indent_curve_radius_mm - door_indent_depth_mm;
+
+    // Left side indent - hull of spheres from halfway to top
+    hull() {
+        // Bottom sphere (at start of indent)
+        translate([-sphere_x_offset, door_y_center, indent_start_z])
+            sphere(r = door_indent_curve_radius_mm);
+        // Top sphere (at top of door)
+        translate([-sphere_x_offset, door_y_center, total_height_mm])
+            sphere(r = door_indent_curve_radius_mm);
+    }
+
+    // Right side indent - mirror of left
+    hull() {
+        // Bottom sphere (at start of indent)
+        translate([outer_width_mm + sphere_x_offset, door_y_center, indent_start_z])
+            sphere(r = door_indent_curve_radius_mm);
+        // Top sphere (at top of door)
+        translate([outer_width_mm + sphere_x_offset, door_y_center, total_height_mm])
+            sphere(r = door_indent_curve_radius_mm);
+    }
+}
+
+/**
  * Complete Door - Full door assembly with all components
  *
  * POSITION:
@@ -352,10 +414,11 @@ module door() {
     difference() {
         union() {
             door_panel();
-            door_ridge();
+            door_light_seal();
             door_hinge();
         }
         door_spring_holes();
+        door_side_indents();
     }
 }
 
@@ -392,10 +455,11 @@ module assembly_colored() {
     difference() {
         union() {
             color("SteelBlue")    door_panel();
-            color("DarkOrange")   door_ridge();
+            color("DarkOrange")   door_light_seal();
             color("ForestGreen")  door_hinge();
         }
         color("Red") door_spring_holes();
+        color("Purple") door_side_indents();
     }
 }
 
@@ -405,7 +469,7 @@ module assembly_colored() {
  */
 module assembly_exploded(separation = exploded_separation_mm) {
     translate([0, 0, 0])              door_panel();
-    translate([0, -separation, 0])    door_ridge();
+    translate([0, -separation, 0])    door_light_seal();
     translate([0, 0, -separation])    door_hinge();
 }
 

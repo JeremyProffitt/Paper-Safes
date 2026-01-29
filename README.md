@@ -8,6 +8,7 @@ OpenSCAD designs for light-tight paper safes used to store photographic paper. T
 - Barrel hinge mechanism for smooth door operation
 - Torsion spring support for automatic door closing
 - Designed for standard photographic paper sizes
+- Interior trays for organizing smaller paper sizes
 
 ## Designs
 
@@ -45,6 +46,24 @@ Bottom-hinged door that mates with the paper safe body:
 **Documentation**: [8x10-paper-safe-door.md](8x10-paper-safe-door.md)
 
 **Download STL**: [8x10-paper-safe-door.stl](https://github.com/JeremyProffitt/Paper-Safes/releases/latest/download/8x10-paper-safe-door.stl)
+
+---
+
+### 4x5 and 5x7 Paper Tray
+
+| Front View | Rear View |
+|------------|-----------|
+| ![Front](https://github.com/JeremyProffitt/Paper-Safes/releases/latest/download/4x5-5x7-tray_front.png) | ![Rear](https://github.com/JeremyProffitt/Paper-Safes/releases/latest/download/4x5-5x7-tray_rear.png) |
+
+Interior tray that fits inside the 8x10 paper safe for organizing smaller paper sizes:
+- Holds 4x5 inch (front) and 5x7 inch (back) paper, both centered
+- Semicircular finger grips on left and right sides of each cutout
+- 2mm side clearance, 5mm front/back clearance
+- Floor at 3/4 height of paper safe interior
+
+**Documentation**: [4x5-5x7-tray.md](4x5-5x7-tray.md)
+
+**Download STL**: [4x5-5x7-tray.stl](https://github.com/JeremyProffitt/Paper-Safes/releases/latest/download/4x5-5x7-tray.stl)
 
 ---
 

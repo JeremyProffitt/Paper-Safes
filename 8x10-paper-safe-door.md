@@ -2,13 +2,14 @@
 
 ## Overview
 
-This is a hinged door designed to fit the 8x10-paper-safe.scad body. The door swings open at the front of the safe, hinged at the bottom using a barrel hinge mechanism. The design includes a sealing ridge that fits into a trough on the safe body for improved closure, and holes for torsion springs to provide automatic closing action.
+This is a hinged door designed to fit the 8x10-paper-safe.scad body. The door swings open at the front of the safe, hinged at the bottom using a barrel hinge mechanism. The design includes a light seal ridge that fits into the trough (moat) on the safe body for improved light-tight closure, and holes for torsion springs to provide automatic closing action.
 
 The door is designed with filleted front edges for aesthetics and comfortable handling. The door panel is 11.35mm thick (6.35mm base + 5mm extension) for comfortable gripping.
 
 **Key Features:**
 - Door panel 11.35mm thick total (includes 5mm front extension)
-- U-shaped sealing ridge on the back face
+- Light seal ridge on the back face (positive version of trough with 0.1mm clearance)
+- Curved side indents for finger grip (upper half of door, 1mm deep)
 - Barrel hinge at the bottom for smooth operation
 
 ## Dimensions
@@ -38,10 +39,14 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
 | door_panel_width_mm | 228.6 | Same as safe outer width |
 | door_panel_total_height_mm | 78.2 | Full height including extensions |
 | door_front_extension_mm | 5 | Additional thickness added to door panel |
-| **door_ridge Dimensions** | | |
-| door_ridge_width_mm | 2.54 | Width of sealing ridge (0.1 inches) |
-| door_ridge_depth_mm | 2.54 | Depth of ridge into trough (0.1 inches) |
-| door_ridge_offset_mm | 0.3175 | Offset to center ridge in trough |
+| **door_light_seal Dimensions** | | |
+| door_seal_clearance_mm | 0.1 | Clearance from trough walls |
+| door_seal_width_mm | 2.8 | Width of seal (trough width minus 0.2mm) |
+| door_seal_inset_mm | 2.1 | Inset from outer edge (trough_inset + clearance) |
+| door_seal_height_mm | 1 | Height of seal (matches trough depth) |
+| **door_side_indents Dimensions** | | |
+| door_indent_depth_mm | 1 | How deep the indent goes into the side |
+| door_indent_curve_radius_mm | 20 | Radius of curvature (larger = gentler curve) |
 | **door_spring Dimensions** | | |
 | door_spring_hole_diameter_mm | 2.54 | Torsion spring hole diameter (0.1 inches) |
 | door_spring_hole_depth_mm | 50.8 | Actual spring hole depth (2 inches) |
@@ -64,20 +69,20 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
         +Y (back)
            ^
            |
-           |  [RIDGE - U-shaped on back face]
-    +------+---====---+------+
-    |      |   ====   |      |
-    |      +---+  +---+      |
-    |          |  |          |
-    |     [DOOR PANEL]       |
-    |    (228.6 x 6.35)      |
-    |                        |
-    +------------------------+  --> +X (right)
+           |  [LIGHT SEAL - ring on back face]
+    +------+--+======+--+------+
+    |      |  |      |  |      |
+    |      |  +------+  |      |
+    |      |            |      |
+    |     [DOOR PANEL]         |
+    |    (228.6 x 6.35)        |
+    |                          |
+    +--------------------------+  --> +X (right)
    /
   Origin [0, 273.05]
 
   Legend:
-  ==== = door_ridge (U-shaped sealing ridge)
+  ====== = door_light_seal (ring matching trough shape)
 ```
 
 ### Side View (looking from right, -X)
@@ -96,13 +101,13 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
       12.7 |  |       |  <- bottom_extension below body opening
          0 +--O=======+-------> +Y (back)
               |       |
-             HINGE   RIDGE
+             HINGE   SEAL
            (12.7 dia)
 
   Legend:
   O = Hinge barrel (rotates around X axis)
   DOOR PANEL = 11.35mm thick (6.35mm + 5mm extension)
-  RIDGE = Ridge protrusion (2.54mm deep, on back face)
+  SEAL = Light seal protrusion (1mm deep, on back face)
 ```
 
 ### Front View (looking from front, -Y)
@@ -112,11 +117,11 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
            ^
            |
       78.2 +--+--------------------------------------------+--+
-           |  |============================================|  |
+           (  |============================================|  )  <- curved indent
+           (  |                                            |  )
+           (  |           DOOR PANEL                       |  )
+      39.1 +--+         (228.6 x 78.2)                     +--+  <- indent starts
            |  |                                            |  |
-           |  |                                            |  |
-           |  |           DOOR PANEL                       |  |
-           |  |         (228.6 x 78.2)                     |  |
            |  |                                            |  |
            |  |                                            |  |
       12.7 +--+--------------------------------------------+--+
@@ -127,9 +132,8 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
   Legend:
   [K] = Body hinge knuckle (indices 0, 2, 4 - on safe body)
   [=] = Door hinge knuckle (indices 1, 3 - on door)
-  Gaps between knuckles = 0.2mm
-  |  | = Grip grooves (1mm deep, 2mm wide, left and right edges)
-  === = Ridge (top horizontal portion, on back face)
+  ( ) = Curved side indents (1mm deep, from halfway to top)
+  === = Light seal (ring shape on back face, fits into trough)
 ```
 
 ## Components
@@ -140,17 +144,15 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
 - **Position**: Origin at [0, 273.05, 0] (front-left-bottom corner at safe front face)
 - **Bounding Box**: [0, 273.05, 0] to [228.6, 284.4, 78.2]
 - **Size**: 228.6mm (W) x 11.35mm (D) x 78.2mm (H)
-- **Attachment**: Back face seals against front opening of safe body; connects to door_ridge and door_hinge
+- **Attachment**: Back face seals against front opening of safe body; connects to door_light_seal and door_hinge
 
-### door_ridge
+### door_light_seal
 
-- **Purpose**: U-shaped sealing ridge that protrudes from the back face of the door and fits into the trough on the safe body. Provides improved sealing and alignment.
-- **Position**: Ridge offset positions it centered within the trough groove
-- **Bounding Box**:
-  - Left vertical: ~[3.5, 270.5, 16.2] to [6.0, 273.05, 60.2]
-  - Right vertical: ~[222.6, 270.5, 16.2] to [225.1, 273.05, 60.2]
-  - Top horizontal: spans between left and right at top
-- **Size**: Ridge width = 2.54mm, depth = 2.54mm
+- **Purpose**: Raised ring that protrudes from the back face of the door and fits into the trough (moat) on the safe body. Provides improved light-tight sealing.
+- **Position**: Inset 2.1mm from outer edges (0.1mm clearance from trough walls)
+- **Bounding Box**: Ring shape from [2.1, 272.05, 14.8] with outer dimensions matching trough minus clearance
+- **Size**: Seal width = 2.8mm (trough width - 0.2mm), height = 1mm (matches trough depth)
+- **Clearance**: 0.1mm on all sides from trough walls
 - **Attachment**: Protrudes from door_panel back face; fits into safe body trough
 
 ### door_hinge
@@ -167,6 +169,15 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
 - **Position**: Centered on hinge axis, positioned along X axis
 - **Size**: Diameter = 12.7mm, length varies based on knuckle count and gaps
 - **Attachment**: Part of door_hinge assembly
+
+### door_side_indents
+
+- **Purpose**: Curved finger grip indents on the sides of the door for easier opening. Creates a smooth scalloped surface.
+- **Position**: Left side at X=0, Right side at X=228.6mm
+- **Vertical extent**: From halfway up (Z = 39.1mm) to top (Z = 78.2mm)
+- **Size**: 1mm deep, curved profile with 20mm radius of curvature
+- **Geometry**: Hull of spheres creating smooth curved transitions at top and bottom
+- **Attachment**: Subtracted from door_panel sides
 
 ### door_spring_holes
 
@@ -217,6 +228,8 @@ The door is designed with filleted front edges for aesthetics and comfortable ha
 
 | Date | Change |
 |------|--------|
+| 2026-01-28 | Added curved side indents for finger grip (1mm deep, 20mm curve radius, upper half of door) |
+| 2026-01-28 | Replaced door_ridge with door_light_seal (positive version of trough with 0.1mm clearance, 2.8mm wide, 1mm tall) |
 | 2026-01-27 | Merged front extension into door_panel (now 11.35mm thick), reduced stack height to 2mm |
 | 2026-01-27 | Changed from back extension to front extension (5mm), updated grip grooves to 1mm deep x 2mm wide |
 | 2026-01-26 | Initial documentation created |
